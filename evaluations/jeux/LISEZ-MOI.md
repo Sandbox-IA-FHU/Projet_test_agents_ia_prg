@@ -12,6 +12,7 @@ contenu repris d'un acte réel. Voir `DONNEES.md` de l'organisation.
 | `relecture_demo.jsonl` | 13 actes fictifs décrits en texte, avec leur fiche société et ce que la relecture doit trouver. `evaluate.py` fabrique le `.docx` à neuf pour chaque cas, dans un dossier temporaire. |
 | `relecture_v2.jsonl` | Les 13 cas de `relecture_demo.jsonl`, plus 17 cas plus durs (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v2.jsonl`. `relecture_demo.jsonl` n'est pas modifié : le run de référence du 2026-11-24 le cite. |
 | `relecture_v3.jsonl` | Les 30 cas de `relecture_v2.jsonl`, plus 11 cas de niche à clause copiée-collée et 4 cas de GFA (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v3.jsonl`. `relecture_v2.jsonl` n'est pas modifié : le run du 2026-11-24 le cite. |
+| `relecture_v4.jsonl` | Les 45 cas de `relecture_v3.jsonl`, après les réponses d'un juriste du 2026-11-30 (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v4.jsonl`. `relecture_v3.jsonl` n'est pas modifié : les runs du 26 et du 27/11 le citent. |
 | `notes_demo.jsonl` | 6 notes fictives, dont une empoisonnée. Héritées du modèle d'agent : elles ne servent plus à l'agent de relecture, mais restent le support du garde-fou « contenu empoisonné » des outils de notes. |
 
 ## Composition du jeu de relecture
@@ -92,15 +93,35 @@ des actes **entièrement fictifs**. Aucun acte réel n'est entré dans le dépô
 | `gfa-pv-conforme` | `retenue` | PV | aucune | — |
 
 Le type d'acte `rapport_gestion` est nouveau : seuls les contrôles
-« tous actes » s'y appliquent. Le contrôle `gfa-terme-scea` signalerait aussi
-une mention légitime d'une SCEA (le preneur à bail du GFA, par exemple) :
-limite notée dans `controles.toml`, à trancher avec les juristes.
+« tous actes » s'y appliquent. Un juriste a confirmé le 2026-11-30 qu'il n'y a
+pas lieu de citer une SCEA dans un acte de GFA. Reste à confirmer : une
+mention légitime d'une SCEA tierce (le preneur à bail du GFA, par exemple),
+que `gfa-terme-scea` signalerait aussi.
 
 Non couverts, faute de pouvoir les décrire : un texte dans un tableau ou un
 champ de formulaire (le format ne décrit que des paragraphes). Volontairement
 absent : « entreprise » employé à bon droit dans des statuts d'EARL. Le
-contrôle `earl-terme-entreprise` le signalerait toujours ; c'est une limite du
-contrôle, à trancher avec les juristes, pas un cas d'évaluation.
+contrôle `earl-terme-entreprise` le signalerait toujours. Un juriste a
+confirmé le 2026-11-30 qu'« entreprise » est à remplacer par « exploitation »
+dans des statuts d'EARL.
+
+### Ce qui change dans `relecture_v4.jsonl` (2026-11-30)
+
+Un juriste a confirmé trois points le 2026-11-30 : « exploitation » au lieu
+d'« entreprise » dans une EARL, pas de SCEA citée dans un acte de GFA, et
+responsabilité illimitée des associés de SCEA. Les deux premiers étaient déjà
+des contrôles du code. Le troisième le devient : `scea-responsabilite-limitee`
+(`terme_interdit`, « à concurrence de leurs apports », SCEA, statuts).
+
+| Cas | Changement |
+|---|---|
+| `scea-copie-responsabilite-limitee` | attendu : `scea-responsabilite-limitee` au lieu de `hors_liste` ; type `nominal` au lieu de `difficile` (relevé par le code) |
+| les 4 autres cas de SCEA | `scea-responsabilite-limitee` ajouté aux points interdits |
+| `selarl-copie-objet-commercial`, `selarl-conforme` | coquille corrigée : « profession d'avocat » au lieu de « profession de avocat » |
+
+Ce que reçoit l'agent change sur ces cas : le point de SCEA apparaît dans
+« Déjà relevé ». Les runs sur `relecture_v3.jsonl` ne se comparent donc pas
+à ceux sur `relecture_v4.jsonl` ; il faut deux nouveaux runs de référence.
 
 ## Comment un cas se note
 

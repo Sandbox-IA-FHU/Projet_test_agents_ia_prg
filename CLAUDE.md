@@ -159,6 +159,14 @@ plus capable mais moins lisible est une régression.
   runs (0 pour la v3). Gain stable : `earl-copie-entreprise-et-objet`.
   **v1 conservée par défaut** tant que la règle sur l'objet social n'est pas
   validée par un juriste.
+- 2026-11-30 — réponses d'un juriste : « exploitation » au lieu
+  d'« entreprise » en EARL, pas de SCEA citée dans un acte de GFA (contrôles
+  existants, marqués validés dans `controles.toml`) ; responsabilité illimitée
+  des associés de SCEA → nouveau contrôle `terme_interdit`
+  `scea-responsabilite-limitee` (gravité `majeur`, à confirmer). Jeu
+  `relecture_v4.jsonl` (v3 adapté à ce contrôle, coquille SELARL corrigée).
+  Tests hors ligne verts. **Aucun run** : les runs v3 ne se comparent pas au
+  jeu v4. Question de l'objet social toujours ouverte (v1 par défaut).
 - 2026-11-25 — jeu `relecture_v3.jsonl` (45 cas : les 30 de la v2 + 11 cas de
   niche à clause copiée-collée, signalée en `hors_liste`, + 4 cas de GFA tirés
   d'erreurs réelles décrites sans donnée). Nouveau contrôle `terme_interdit`

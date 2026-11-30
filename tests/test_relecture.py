@@ -147,6 +147,25 @@ def test_forbiddenTermOnlyAppliesToItsForm(tmp_path: Path) -> None:
     assert all(f.checkId != "earl-terme-entreprise" for f in findings)
 
 
+def test_sceaLimitedLiabilityClauseIsFound(tmp_path: Path) -> None:
+    # Validé par un juriste : dans une SCEA, la responsabilité des associés est
+    # illimitée. « à concurrence de 200 parts » ne doit pas être visé.
+    texts = [
+        "Parts attribuées à Alix Exemple à concurrence de 200 parts.",
+        "Les associés ne supportent les pertes qu'à concurrence de leurs apports.",
+    ]
+
+    findings = mechanicalFindings(tmp_path, texts, forme="SCEA")
+
+    assert [(f.checkId, f.paragraph) for f in findings if f.paragraph is not None] == [
+        ("scea-responsabilite-limitee", 1)
+    ]
+    assert all(
+        f.checkId != "scea-responsabilite-limitee"
+        for f in mechanicalFindings(tmp_path, texts, forme="EARL")
+    )
+
+
 @pytest.mark.parametrize(
     "written", ["7 500 euros", "7.500 euros", "7500,00 euros", "7 500 €"]
 )

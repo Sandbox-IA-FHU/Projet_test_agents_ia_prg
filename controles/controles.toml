@@ -2,8 +2,9 @@
 #
 # ⚠ EXEMPLES DE DÉMARRAGE, À FAIRE VALIDER PAR LES JURISTES. Ils servent à
 # faire tourner et à évaluer l'agent ; leur exactitude juridique n'a pas été
-# vérifiée par un juriste. Aucun nom de client, aucune donnée réelle ici : ce
-# dépôt est public.
+# vérifiée par un juriste, sauf pour les contrôles marqués « Validé par un
+# juriste », avec la date et ce qui a été validé. Aucun nom de client, aucune
+# donnée réelle ici : ce dépôt est public.
 #
 # Un contrôle par bloc [[controle]]. Champs communs :
 #   id           identifiant unique, cité dans le rapport et les commentaires
@@ -88,6 +89,8 @@ consigne = "La dénomination de la société est-elle écrite de la même façon
 
 # --- EARL ------------------------------------------------------------------
 
+# Validé par un juriste le 2026-11-30 : dans des statuts d'EARL, « entreprise »
+# est à remplacer par « exploitation ». Gravité non discutée.
 [[controle]]
 id = "earl-terme-entreprise"
 type = "terme_interdit"
@@ -108,9 +111,10 @@ description = "Gérance d'EARL."
 consigne = "Chaque gérant désigné est-il une personne physique et un associé exploitant de l'EARL ?"
 
 # --- GFA (groupement foncier agricole) --------------------------------------
-# Limite connue : un GFA peut mentionner à bon droit une SCEA (son preneur à
-# bail, par exemple). Le contrôle la signalerait aussi ; à trancher avec les
-# juristes.
+# Validé par un juriste le 2026-11-30 : il n'y a pas lieu de citer une SCEA
+# dans un acte de GFA. Gravité non discutée. Reste à confirmer : la mention
+# d'une SCEA tierce (le preneur à bail du GFA, par exemple), que le contrôle
+# signalerait aussi.
 
 [[controle]]
 id = "gfa-terme-scea"
@@ -121,6 +125,23 @@ gravite = "majeur"
 formes = ["GFA"]
 actes = ["*"]
 description = "Un GFA n'est pas une SCEA : erreur connue de la bibliothèque de clauses (en-tête des actes de GFA)."
+
+# --- SCEA (société civile d'exploitation agricole) --------------------------
+# Validé par un juriste le 2026-11-30 : dans une SCEA, la responsabilité des
+# associés est illimitée ; ils ne supportent pas les pertes qu'à concurrence
+# de leurs apports. Clause copiée d'un modèle de société à responsabilité
+# limitée. Gravité « majeur » choisie par analogie, à confirmer. Seule cette
+# formulation est cherchée : une autre (« dans la limite de leurs apports »…)
+# reste à l'agent, en hors_liste.
+
+[[controle]]
+id = "scea-responsabilite-limitee"
+type = "terme_interdit"
+terme = "à concurrence de leurs apports"
+gravite = "majeur"
+formes = ["SCEA"]
+actes = ["statuts"]
+description = "Dans une SCEA, la responsabilité des associés est illimitée : clause copiée d'une société à responsabilité limitée."
 
 # --- SARL ------------------------------------------------------------------
 
