@@ -177,6 +177,16 @@ plus capable mais moins lisible est une régression.
   `evaluations/jeux/LISEZ-MOI.md`). La règle du prompt v4 ne distingue pas
   principal et secondaire : à reprendre dans une v5 avant toute mesure.
   Tests hors ligne verts. **Aucun run.** v1 toujours par défaut.
+- 2026-12-01 (après-midi) — deux runs de v1 et deux de v4 sur le jeu v4
+  (`2026-12-01-v4-prompt-*.json`), précédés d'un essai `--limite 3` (3/3,
+  non commité). v1 : 44/48 et 42/48, soit 86/96, 1 faux signalement, 6 cas
+  instables. v4 : 47/48 et 44/48, soit 91/96, 0 outil interdit, 0 plafond,
+  médiane 3, 3 cas instables, mais 2 faux signalements dans le second run, sur
+  `earl-copie-entreprise-et-objet` et `scea-chevaux-commerce-tiers` :
+  activités commerciales que le juriste admet. Seuil du 26/11 transposé à
+  48 cas (92/96, au plus 1 faux signalement par run) non atteint : **v1
+  conservée**. `selarl-copie-objet-commercial` raté par les quatre runs.
+  Suite : prompt v5 qui distingue objet principal et activités accessoires.
 - 2026-11-25 — jeu `relecture_v3.jsonl` (45 cas : les 30 de la v2 + 11 cas de
   niche à clause copiée-collée, signalée en `hors_liste`, + 4 cas de GFA tirés
   d'erreurs réelles décrites sans donnée). Nouveau contrôle `terme_interdit`
