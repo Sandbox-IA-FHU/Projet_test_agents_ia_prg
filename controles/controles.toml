@@ -101,6 +101,23 @@ formes = ["EARL"]
 actes = ["statuts"]
 description = "Une EARL est une exploitation agricole : erreur connue de la bibliothèque de clauses."
 
+# Réponse d'un juriste reçue le 2026-12-01 : l'exploitation d'un fonds de
+# commerce de restaurant n'est pas possible dans une EARL. Les activités
+# commerciales (vente à la ferme, accueil du public, ferme-auberge, gîte
+# rural, vente de produits achetés à d'autres producteurs, activité
+# commerciale ou de services auprès de toute clientèle) peuvent figurer dans
+# l'objet, mais seulement à titre secondaire : un objet principalement
+# commercial reste à l'agent, en hors_liste. Gravité « majeur » choisie par
+# analogie, à confirmer.
+[[controle]]
+id = "earl-objet-restaurant"
+type = "terme_interdit"
+terme = "restaurant"
+gravite = "majeur"
+formes = ["EARL"]
+actes = ["statuts"]
+description = "Une EARL ne peut pas exploiter un fonds de commerce de restaurant."
+
 [[controle]]
 id = "earl-gerant-associe-exploitant"
 type = "verification"

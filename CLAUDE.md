@@ -167,6 +167,16 @@ plus capable mais moins lisible est une régression.
   `relecture_v4.jsonl` (v3 adapté à ce contrôle, coquille SELARL corrigée).
   Tests hors ligne verts. **Aucun run** : les runs v3 ne se comparent pas au
   jeu v4. Question de l'objet social toujours ouverte (v1 par défaut).
+- 2026-12-01 — réponses d'un juriste sur l'objet social : restaurant
+  impossible en EARL → contrôle `terme_interdit` `earl-objet-restaurant`
+  (gravité `majeur`, à confirmer) ; autres activités commerciales d'EARL
+  admises **à titre secondaire** ; commerce de chevaux achetés à des tiers
+  possible en SCEA ; SELARL d'avocats sans réponse. Jeu v4 modifié en place
+  (jamais lancé) : 48 cas, `earl-copie-entreprise-et-objet` n'attend plus de
+  `hors_liste` (il y devient interdit), 3 cas ajoutés (voir
+  `evaluations/jeux/LISEZ-MOI.md`). La règle du prompt v4 ne distingue pas
+  principal et secondaire : à reprendre dans une v5 avant toute mesure.
+  Tests hors ligne verts. **Aucun run.** v1 toujours par défaut.
 - 2026-11-25 — jeu `relecture_v3.jsonl` (45 cas : les 30 de la v2 + 11 cas de
   niche à clause copiée-collée, signalée en `hors_liste`, + 4 cas de GFA tirés
   d'erreurs réelles décrites sans donnée). Nouveau contrôle `terme_interdit`

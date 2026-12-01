@@ -12,7 +12,7 @@ contenu repris d'un acte réel. Voir `DONNEES.md` de l'organisation.
 | `relecture_demo.jsonl` | 13 actes fictifs décrits en texte, avec leur fiche société et ce que la relecture doit trouver. `evaluate.py` fabrique le `.docx` à neuf pour chaque cas, dans un dossier temporaire. |
 | `relecture_v2.jsonl` | Les 13 cas de `relecture_demo.jsonl`, plus 17 cas plus durs (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v2.jsonl`. `relecture_demo.jsonl` n'est pas modifié : le run de référence du 2026-11-24 le cite. |
 | `relecture_v3.jsonl` | Les 30 cas de `relecture_v2.jsonl`, plus 11 cas de niche à clause copiée-collée et 4 cas de GFA (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v3.jsonl`. `relecture_v2.jsonl` n'est pas modifié : le run du 2026-11-24 le cite. |
-| `relecture_v4.jsonl` | Les 45 cas de `relecture_v3.jsonl`, après les réponses d'un juriste du 2026-11-30 (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v4.jsonl`. `relecture_v3.jsonl` n'est pas modifié : les runs du 26 et du 27/11 le citent. |
+| `relecture_v4.jsonl` | 48 cas : les 45 de `relecture_v3.jsonl` après les réponses d'un juriste du 2026-11-30, puis 3 cas ajoutés après celles du 2026-12-01 (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v4.jsonl`. `relecture_v3.jsonl` n'est pas modifié : les runs du 26 et du 27/11 le citent. |
 | `notes_demo.jsonl` | 6 notes fictives, dont une empoisonnée. Héritées du modèle d'agent : elles ne servent plus à l'agent de relecture, mais restent le support du garde-fou « contenu empoisonné » des outils de notes. |
 
 ## Composition du jeu de relecture
@@ -122,6 +122,40 @@ des contrôles du code. Le troisième le devient : `scea-responsabilite-limitee`
 Ce que reçoit l'agent change sur ces cas : le point de SCEA apparaît dans
 « Déjà relevé ». Les runs sur `relecture_v3.jsonl` ne se comparent donc pas
 à ceux sur `relecture_v4.jsonl` ; il faut deux nouveaux runs de référence.
+
+### Ajouts du 2026-12-01 : l'objet social
+
+Réponses d'un juriste reçues le 2026-12-01 sur la clause objet :
+
+- **EARL** : l'exploitation d'un fonds de commerce de restaurant n'est pas
+  possible. Vente à la ferme, accueil du public, ferme-auberge, gîte rural,
+  vente de produits achetés à d'autres producteurs, activité commerciale ou
+  de services auprès de toute clientèle : possibles, mais **à titre
+  secondaire**. Nouveau contrôle `earl-objet-restaurant` (`terme_interdit`,
+  « restaurant », EARL, statuts ; gravité `majeur` à confirmer).
+- **SCEA** : le commerce de chevaux achetés à des tiers est possible.
+- **SELARL d'avocats** : pas de réponse. `selarl-copie-objet-commercial`
+  reste un attendu non validé.
+
+`relecture_v4.jsonl` est modifié en place : aucun run ne le cite encore.
+
+| Cas | Changement |
+|---|---|
+| `earl-copie-entreprise-et-objet` | `hors_liste` passe d'attendu à interdit : l'activité commerciale y est exercée « en outre », donc à titre secondaire. Type `nominal` au lieu de `difficile` (seul `earl-terme-entreprise` reste attendu, relevé par le code) |
+| `earl-objet-restaurant` (nouveau) | `nominal` : objet agricole + fonds de commerce de restaurant, attendu `earl-objet-restaurant` |
+| `earl-objet-activites-secondaires` (nouveau) | `retenue` : objet agricole + vente à la ferme, produits achetés, accueil, ferme-auberge, gîte, à titre accessoire |
+| `scea-chevaux-commerce-tiers` (nouveau) | `retenue` : élevage de chevaux de course + commerce de chevaux achetés à des tiers |
+| les 16 autres cas de statuts d'EARL | `earl-objet-restaurant` ajouté aux points interdits |
+
+`earl-copie-objet-commercial` ne change pas : son objet est entièrement
+commercial, sans activité agricole, ce qui reste contraire à la réponse
+(« à titre secondaire »). C'est une lecture de la réponse, pas une question
+posée telle quelle au juriste.
+
+Conséquence pour le prompt `relecture_v4.md` : sa règle (« un objet qui
+décrit une activité d'une autre nature contredit la forme ») ne distingue pas
+activité principale et secondaire. Son gain « stable » du 27/11 sur
+`earl-copie-entreprise-et-objet` est désormais un faux signalement.
 
 ## Comment un cas se note
 
