@@ -187,6 +187,15 @@ plus capable mais moins lisible est une régression.
   48 cas (92/96, au plus 1 faux signalement par run) non atteint : **v1
   conservée**. `selarl-copie-objet-commercial` raté par les quatre runs.
   Suite : prompt v5 qui distingue objet principal et activités accessoires.
+- 2026-12-01 (fin d'après-midi) — prompt `relecture_v5.md` (règle de l'objet
+  sur l'activité principale ; activité commerciale ajoutée à l'activité
+  agricole admise, sauf fonds de commerce). Seuil écrit avant la mesure
+  (README). Deux runs (`2026-12-01-v4-prompt-v5*.json`) : 46/48 et 47/48,
+  soit 93/96, 0 outil interdit, 0 plafond, 0 faux signalement, retenue
+  32/32, médiane 3, 1 cas instable. **Seuil atteint**, à un cas de marge.
+  Restent à faire valider : l'extension de la règle à toute société agricole
+  et le fonds de commerce comme activité d'une autre nature. Toujours raté :
+  `gfa-pv-capital-sans-euros` (5 runs sur 6).
 - 2026-11-25 — jeu `relecture_v3.jsonl` (45 cas : les 30 de la v2 + 11 cas de
   niche à clause copiée-collée, signalée en `hors_liste`, + 4 cas de GFA tirés
   d'erreurs réelles décrites sans donnée). Nouveau contrôle `terme_interdit`
