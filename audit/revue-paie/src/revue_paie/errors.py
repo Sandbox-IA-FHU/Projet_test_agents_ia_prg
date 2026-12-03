@@ -24,3 +24,7 @@ class ControlsError(Exception):
 
 class WorkpaperError(Exception):
     """Feuille de travail impossible à écrire."""
+
+
+class EvaluationError(Exception):
+    """Jeu d'évaluation illisible ou incohérent."""

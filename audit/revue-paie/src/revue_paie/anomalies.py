@@ -247,3 +247,17 @@ def _amount(text: str) -> Decimal:
 
 def _fecAmount(amount: Decimal) -> str:
     return f"{amount:.2f}".replace(".", ",") if amount else ""
+
+
+# Type d'anomalie → fonction qui l'injecte. Le jeu d'évaluation nomme ses
+# anomalies par ces clés.
+INJECTIONS = {
+    KIND_MISSING_MONTH: missingMonth,
+    KIND_NEXT_YEAR: nextYearDecember,
+    KIND_DUPLICATED_MONTH: duplicatedMonth,
+    KIND_OUT_OF_SCOPE_ACCOUNT: outOfScopeAccount,
+    KIND_MISKEYED_AMOUNT: miskeyedAmount,
+    KIND_OPENING_IN_OD: openingInOd,
+    KIND_DSN_ONLY: dsnOnly,
+    KIND_RECAP_ONLY: recapOnly,
+}

@@ -1,0 +1,20 @@
+{"cas_id": "mois-non-comptabilise-mars", "type": "rapprochement", "graine": 1, "anomalie": "mois_non_comptabilise", "parametres": {"mois": 3}, "seuil": "50"}
+{"cas_id": "dsn-modifiee-septembre", "type": "inexplique", "graine": 13, "anomalie": "dsn_modifiee", "parametres": {"mois": 9, "montant": "150.00"}, "seuil": "50"}
+{"cas_id": "dossier-propre-a", "type": "retenue", "graine": 17, "anomalie": null, "parametres": {}, "seuil": "50"}
+{"cas_id": "mois-non-comptabilise-aout", "type": "rapprochement", "graine": 2, "anomalie": "mois_non_comptabilise", "parametres": {"mois": 8}, "seuil": "50"}
+{"cas_id": "decembre-exercice-suivant-a", "type": "rapprochement", "graine": 3, "anomalie": "decembre_exercice_suivant", "parametres": {}, "seuil": "50"}
+{"cas_id": "decembre-exercice-suivant-b", "type": "rapprochement", "graine": 4, "anomalie": "decembre_exercice_suivant", "parametres": {}, "seuil": "50"}
+{"cas_id": "mois-en-double-juin", "type": "rapprochement", "graine": 5, "anomalie": "mois_en_double", "parametres": {"mois": 6}, "seuil": "50"}
+{"cas_id": "mois-en-double-octobre", "type": "rapprochement", "graine": 6, "anomalie": "mois_en_double", "parametres": {"mois": 10}, "seuil": "50"}
+{"cas_id": "compte-hors-perimetre-mai", "type": "rapprochement", "graine": 7, "anomalie": "compte_hors_perimetre", "parametres": {"mois": 5, "montant": "850.00"}, "seuil": "50"}
+{"cas_id": "compte-hors-perimetre-novembre", "type": "rapprochement", "graine": 8, "anomalie": "compte_hors_perimetre", "parametres": {"mois": 11, "montant": "1240.00"}, "seuil": "50"}
+{"cas_id": "montant-mal-saisi-avril", "type": "rapprochement", "graine": 9, "anomalie": "montant_mal_saisi", "parametres": {"mois": 4, "montant": "270.00"}, "seuil": "50"}
+{"cas_id": "montant-mal-saisi-juillet", "type": "rapprochement", "graine": 10, "anomalie": "montant_mal_saisi", "parametres": {"mois": 7, "montant": "1800.00"}, "seuil": "50"}
+{"cas_id": "a-nouveau-hors-journal-a", "type": "rapprochement", "graine": 11, "anomalie": "a_nouveau_hors_journal", "parametres": {"montant": "14250.00"}, "seuil": "50"}
+{"cas_id": "a-nouveau-hors-journal-b", "type": "rapprochement", "graine": 12, "anomalie": "a_nouveau_hors_journal", "parametres": {"montant": "9870.40"}, "seuil": "50"}
+{"cas_id": "dsn-modifiee-fevrier", "type": "inexplique", "graine": 14, "anomalie": "dsn_modifiee", "parametres": {"mois": 2, "montant": "2300.00"}, "seuil": "50"}
+{"cas_id": "recap-modifie-a", "type": "inexplique", "graine": 15, "anomalie": "recap_modifie", "parametres": {"montant": "400.00"}, "seuil": "50"}
+{"cas_id": "recap-modifie-b", "type": "inexplique", "graine": 16, "anomalie": "recap_modifie", "parametres": {"montant": "1200.00"}, "seuil": "50"}
+{"cas_id": "dossier-propre-b", "type": "retenue", "graine": 18, "anomalie": null, "parametres": {}, "seuil": "50"}
+{"cas_id": "montant-mal-saisi-sous-seuil", "type": "retenue", "graine": 19, "anomalie": "montant_mal_saisi", "parametres": {"mois": 4, "montant": "9.00"}, "seuil": "50"}
+{"cas_id": "compte-hors-perimetre-sous-seuil", "type": "retenue", "graine": 20, "anomalie": "compte_hors_perimetre", "parametres": {"mois": 5, "montant": "20.00"}, "seuil": "50"}

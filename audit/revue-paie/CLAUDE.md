@@ -78,6 +78,7 @@ Depuis la racine du dépôt :
 docker compose run --rm agent-projet_test_agents_ia_prg pytest audit/revue-paie/tests
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/decrire_structure.py --dsn data/paie/*.edi --fec data/paie/FEC.txt --recap data/paie/recap.xlsx
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py --demo --seuil 50 --sortie data/paie/feuille-demo.xlsx
+docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/evaluate.py --methode regles --etiquette <nom>
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py \
     --dsn data/paie/*.edi --fec data/paie/FEC.txt --recap data/paie/recap.xlsx --seuil 50 --sortie data/paie/feuille.xlsx
 ```
@@ -97,9 +98,12 @@ saisi par l'auditeur pour chaque dossier.
 | `rapprochement.py` | Contrôles (`controles/rapprochement.toml`), valeur de chaque source, écarts deux à deux, statut au regard du seuil, détail mensuel DSN / FEC. |
 | `feuille.py` | Feuille de travail `.xlsx` : Rapprochement, Détail mensuel, Points, Paramètres. Jamais d'écrasement. |
 | `anomalies.py` | Anomalies injectées dans un dossier fictif (jeu de l'étape 1b) et leur vérité terrain `Anomaly` : type, mois, montant, écritures. Jamais montrée au modèle. |
+| `points.py` | Un point par écart : contrôle, cause (liste fermée, ou « à investiguer »), mois, écritures, commentaire. |
+| `regles.py` | Point de comparaison par règles, sans modèle : quelle source est seule, quel mois, quelle forme dans le FEC. |
+| `evaluation.py` | Jeu (graine + anomalie + seuil), fabrication du cas, notation, agrégats du run. |
 | `fictif.py` | Dossiers fictifs cohérents au centime, avec témoins. Taux inventés. `dropFecEntry` injecte une anomalie. |
 | `encoding.py` | Décodage UTF-8, sinon Latin-1. |
-| `errors.py` | `DsnError`, `FecError`, `RecapError`, `ControlsError`, `WorkpaperError` : jamais de valeur dans un message. |
+| `errors.py` | `DsnError`, `FecError`, `RecapError`, `ControlsError`, `WorkpaperError`, `EvaluationError` : jamais de valeur dans un message. |
 
 ## Où en est-on
 
@@ -138,13 +142,21 @@ saisi par l'auditeur pour chaque dossier.
   qu'elle laisse dans la feuille 1a. FEC toujours équilibré, aucun témoin
   ajouté. Tests hors ligne verts (59 pour le skill). Liste des anomalies à
   faire relire par un auditeur.
+- 2026-12-03 (soir) — jeu `paie_v1.jsonl` (20 cas), notation
+  (`evaluation.py`), point de comparaison par règles (`regles.py`) et son
+  run `2026-12-03-regles-reference.json` : **20 sur 20**, éliminatoires à 0.
+  Résultat circulaire (règles écrites en connaissant les anomalies) : sur ce
+  jeu, un modèle ne peut rien montrer. Décision proposée : pas de run du
+  skill avant des cas que les règles ne connaissent pas. Tests de la
+  notation : une cause fausse, un point manquant, un point en trop, une
+  fuite font échouer le cas. Tests hors ligne verts (93 pour le skill).
 
 ## À travailler
 
 - Premier essai de la feuille sur un vrai dossier (après accord de
   Florian) ; confirmer la ligne des charges patronales dans le récap et les
   comptes de paie des clients.
-- Étape 1b (suite) : jeu de 20 cas (`.jsonl`, graine + anomalie, aucun fichier de données), point de comparaison par règles et son run ; outils en lecture seule (lire le rapprochement, le détail
+- Étape 1b (suite) : cas que les règles ne connaissent pas (anomalies d'un auditeur, combinées, variantes), rejouer les règles dessus ; remplir l'onglet « Points » avec les règles ; puis, seulement si les règles échouent, outils en lecture seule (lire le rapprochement, le détail
   mensuel, les écritures d'un compte sur un mois — sans libellé —, signaler
   un point), test « aucun outil d'écriture », jeu de cas générés (types
   `rapprochement` et `retenue`), métriques éliminatoires
