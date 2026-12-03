@@ -8,10 +8,10 @@ permet d'identifier un salarié. Test : `test_dsnKeepsNoPersonalData`.
 
 Une DSN est une suite de lignes `rubrique,'valeur'`, par exemple
 `S21.G00.51.013,'2500.00'`. Les codes de rubriques ci-dessous sont ceux de la
-norme DSN (cahier technique NEODES) tels que connus au 2026-12-03 : **à
-vérifier sur le cahier technique en vigueur** avant le premier essai sur un
-vrai fichier. `scripts/decrire_structure.py` liste les rubriques d'un vrai
-fichier sans en afficher les valeurs.
+norme DSN (cahier technique NEODES). Le 2026-12-03, l'utilisateur les a
+comparés à de vraies DSN : codes, contenu et forme conformes. À revérifier à
+chaque changement de norme : `scripts/decrire_structure.py` liste les
+rubriques d'un vrai fichier sans en afficher les valeurs.
 """
 
 from collections import defaultdict

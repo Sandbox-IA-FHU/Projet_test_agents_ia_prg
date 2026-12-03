@@ -87,17 +87,17 @@ docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/
   répétés, codes sur certaines lignes seulement, lignes de base en retrait.
   Récapitulatif en PDF scanné : hors périmètre tant que l'option de lecture
   n'est pas choisie.
-  Codes de rubriques DSN écrits d'après la norme, **non vérifiés** sur un
+  Codes de rubriques DSN écrits d'après la norme, non vérifiés sur un
   vrai fichier.
 - 2026-12-03 (après-midi) — confirmé sur un vrai récapitulatif : le
   montant de « Salaire Brut » et de « Net à payer » est dans la colonne
   `Salarial`. PDF scanné **mis de côté** : seul le récapitulatif `.xlsx`
-  est lu.
+  est lu. Rubriques DSN lues par `dsn.py` comparées par l'utilisateur à de
+  vraies DSN : codes, contenu et forme conformes (seules les valeurs
+  diffèrent).
 
 ## À travailler
 
-- Vérifier les rubriques DSN sur la sortie de `decrire_structure.py` d'un
-  vrai dossier.
 - Étape 1 : table de correspondance, feuille de travail `.xlsx`, outils en
   lecture seule (`lireSynthese`, `lireEcarts`, `chercherEcritures`,
   `signalerPoint`), test « aucun outil d'écriture », jeu de cas générés
