@@ -86,8 +86,9 @@ RECAP_HEADER = (
     "+ CSG",
     "+ FS/Prévoyance",
 )
-# Colonne où le récapitulatif fictif porte le montant des lignes de gain et de
-# total. Sur un vrai récapitulatif, elle reste à confirmer.
+# Colonne qui porte le montant des lignes de gain et de total (« Salaire
+# Brut », « Net à payer ») : « Salarial », confirmé par l'utilisateur le
+# 2026-12-03 sur un vrai récapitulatif.
 RECAP_AMOUNT_COLUMN = "Salarial"
 
 _CENT = Decimal("0.01")
@@ -248,11 +249,11 @@ def _writeDsn(
     for organism in EMPLOYEE_RATES:
         lines += [
             ("S21.G00.20.001", organism),
-            ("S21.G00.20.005", str(_organismTotal(slips, organism))),
+            ("S21.G00.20.005", _dsnAmount(_organismTotal(slips, organism))),
         ]
     lines += [
         ("S21.G00.23.001", URSSAF_CODE),
-        ("S21.G00.23.005", str(_organismTotal(slips, URSSAF_ID))),
+        ("S21.G00.23.005", _dsnAmount(_organismTotal(slips, URSSAF_ID))),
     ]
     for employee, slip in zip(employees, slips, strict=True):
         lines += [
@@ -261,22 +262,27 @@ def _writeDsn(
             ("S21.G00.30.004", employee.firstName),
             ("S21.G00.40.001", "01012020"),
             ("S21.G00.50.001", f"{lastDay}{month:02d}{year}"),
-            ("S21.G00.50.002", str(slip.netTaxable)),
-            ("S21.G00.50.004", str(slip.netPaid)),
-            ("S21.G00.50.009", str(slip.withholding)),
+            ("S21.G00.50.002", _dsnAmount(slip.netTaxable)),
+            ("S21.G00.50.004", _dsnAmount(slip.netPaid)),
+            ("S21.G00.50.009", _dsnAmount(slip.withholding)),
             ("S21.G00.51.001", f"01{month:02d}{year}"),
             ("S21.G00.51.002", f"{lastDay}{month:02d}{year}"),
             ("S21.G00.51.011", "001"),
-            ("S21.G00.51.013", str(slip.gross)),
+            ("S21.G00.51.013", _dsnAmount(slip.gross)),
             # Brut chômage : même montant, ne doit pas être compté en plus.
             ("S21.G00.51.011", "002"),
-            ("S21.G00.51.013", str(slip.gross)),
+            ("S21.G00.51.013", _dsnAmount(slip.gross)),
         ]
     lines.append(("S90.G00.90.001", str(len(lines) + 1)))
     text = "".join(f"{rubric},'{value}'\n" for rubric, value in lines)
     # Latin-1 : le lecteur doit savoir lire un fichier qui n'est pas en UTF-8.
     path.write_text(text, encoding="latin-1")
     return path
+
+
+def _dsnAmount(amount: Decimal) -> str:
+    """Montant DSN : point décimal, toujours deux décimales."""
+    return f"{amount:.2f}"
 
 
 def _fecAmount(amount: Decimal) -> str:
