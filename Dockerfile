@@ -24,6 +24,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY socle/pyproject.toml socle/
 COPY droit-des-affaires/relecture-actes/pyproject.toml droit-des-affaires/relecture-actes/
+COPY audit/revue-paie/pyproject.toml audit/revue-paie/
 RUN uv sync --locked --no-install-workspace
 
 COPY . .

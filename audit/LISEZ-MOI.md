@@ -1,6 +1,10 @@
 # Audit
 
-Domaine des skills d'audit. Aucun skill pour l'instant.
+Domaine des skills d'audit.
+
+| Skill | Ce qu'il fait | Où en est-il |
+|---|---|---|
+| [`revue-paie`](revue-paie/) | Rapproche DSN, récapitulatif de paie et FEC pour la feuille de travail du cycle personnel | étape 0, voir son `CLAUDE.md` |
 
 Chaque skill d'audit est un dossier autonome, `audit/<nom-du-skill>/`, sur le
 modèle de `droit-des-affaires/relecture-actes/` : code, prompts, jeux

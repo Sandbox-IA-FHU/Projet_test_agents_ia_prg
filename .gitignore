@@ -27,6 +27,10 @@ traces/
 # serait un acte réel déposé par erreur.
 **/evaluations/jeux/**/*.docx
 **/evaluations/jeux/**/*.doc
+# Ni DSN ni FEC, nulle part, jeux compris : les dossiers de paie des tests
+# sont générés à la volée (audit/revue-paie/src/revue_paie/fictif.py).
+*.edi
+*FEC*.txt
 
 # Python
 __pycache__/

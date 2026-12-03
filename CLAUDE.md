@@ -77,7 +77,7 @@ Un socle commun et un dossier **autonome** par skill, rangé par domaine :
 |---|---|
 | `socle/` | Boucle, client, registre, validation, configuration, outils de notes, doublures de test (`socle.testing`). Porte les quatre invariants ci-dessous. |
 | `droit-des-affaires/relecture-actes/` | Skill de relecture d'actes. Son `CLAUDE.md` : question, contrôles, journal « Où en est-on ». |
-| `audit/` | Skills d'audit, à venir (`audit/LISEZ-MOI.md`). |
+| `audit/revue-paie/` | Skill d'audit du cycle personnel : DSN, récapitulatif de paie, FEC. Son `CLAUDE.md` : question, données personnelles, journal. |
 
 Règles :
 
@@ -115,6 +115,10 @@ Règles :
 Journal du dépôt et du socle. Le journal de chaque skill est dans son
 `CLAUDE.md`.
 
+- 2026-12-03 — skill `audit/revue-paie/` créé (étape 0 : lecteurs DSN,
+  FEC et récapitulatif de paie, dossiers fictifs, aucun agent). Dépendance
+  `openpyxl`. `.gitignore` : `*.edi` et `*FEC*.txt` ignorés partout, jeux
+  compris. Socle inchangé ; tests de tout le dépôt verts.
 - 2026-12-03 — dépôt réorganisé : `socle/` (paquet `socle`) et un dossier
   par skill, rangé par domaine ; le skill de relecture va dans
   `droit-des-affaires/relecture-actes/` (paquet `relecture_actes`). Espace

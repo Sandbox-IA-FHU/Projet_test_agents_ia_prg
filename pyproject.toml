@@ -7,7 +7,7 @@ name = "projet-test-agents-ia-prg"
 version = "0.1.0"
 description = "Skills à outils sur le LLM local : socle commun, un dossier par skill"
 requires-python = ">=3.13"
-dependencies = ["socle", "relecture-actes"]
+dependencies = ["socle", "relecture-actes", "revue-paie"]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.14"]
@@ -16,17 +16,18 @@ dev = ["pytest>=8", "ruff>=0.14"]
 package = false
 
 [tool.uv.workspace]
-members = ["socle", "droit-des-affaires/relecture-actes"]
+members = ["socle", "droit-des-affaires/relecture-actes", "audit/revue-paie"]
 
 [tool.uv.sources]
 socle = { workspace = true }
 relecture-actes = { workspace = true }
+revue-paie = { workspace = true }
 
 [tool.ruff]
 line-length = 88
 target-version = "py313"
 # Sources de chaque paquet : pour que l'ordre des imports les reconnaisse.
-src = ["socle/src", "droit-des-affaires/relecture-actes/src"]
+src = ["socle/src", "droit-des-affaires/relecture-actes/src", "audit/revue-paie/src"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "C4", "PTH", "T20", "RUF"]
@@ -50,7 +51,11 @@ ignore = [
 "**/scripts/*" = ["T20"]
 
 [tool.pytest.ini_options]
-testpaths = ["socle/tests", "droit-des-affaires/relecture-actes/tests"]
+testpaths = [
+    "socle/tests",
+    "droit-des-affaires/relecture-actes/tests",
+    "audit/revue-paie/tests",
+]
 # Chaque paquet a son dossier tests/ : sans importlib, deux test_*.py de même
 # nom entreraient en collision.
 addopts = ["--import-mode=importlib"]
