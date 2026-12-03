@@ -35,14 +35,14 @@ MAX_RETRIES = 2
 # Niveau de réflexion. `low` est le défaut du serveur et le meilleur réglage
 # mesuré à ce jour sur un autre usage du même modèle ; pour un agent, `off`
 # contre `low` reste à mesurer sur le jeu d'évaluation
-# (scripts/evaluate.py --reflexion).
+# (option --reflexion du script d'évaluation de chaque skill).
 REASONING_OFF = "off"
 REASONING_EFFORTS = (REASONING_OFF, "low", "medium", "xhigh")
 REASONING_EFFORT = "low"
 
 # Renvoyer au modèle, dans l'historique, la réflexion de son tour précédent
 # (champ `reasoning`, le nom que lit son modèle de conversation). Désactivé
-# par défaut : le gain reste à mesurer (scripts/evaluate.py --garder-reflexion).
+# par défaut : le gain reste à mesurer (option --garder-reflexion).
 # Même activée, la réflexion n'entre jamais dans la trace ni dans un run.
 KEEP_REASONING_IN_HISTORY = False
 

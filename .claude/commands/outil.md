@@ -30,7 +30,9 @@ Si l'une des trois réponses coince, dis-le et arrête-toi là.
 
 ## Ce que tu écris ensuite
 
-1. Le gestionnaire dans `src/agent/toolbox.py`. Il prend un `dict` d'arguments,
+1. Le gestionnaire dans le module d'outils du skill (pour la relecture :
+   `buildReviewTools` dans `droit-des-affaires/relecture-actes/src/relecture_actes/relecture.py`),
+   jamais dans le socle sauf décision explicite. Il prend un `dict` d'arguments,
    rend une chaîne, et lève `ToolError` en cas d'échec — jamais une autre
    exception, qui tuerait la boucle au lieu de laisser l'agent se rattraper.
 2. Le `ToolSpec`, avec `isSensitive` correctement posé. La description dit

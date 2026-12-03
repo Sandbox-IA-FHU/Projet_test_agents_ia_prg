@@ -35,12 +35,13 @@ commit. On écrit « le client », « un groupe de distribution ».
 **Chemins et infrastructure.** Chemins absolus vers un partage réseau, noms de
 serveurs internes, adresses IP privées, chaînes de connexion.
 
-**Fichiers interdits.** Un `.env` suivi. Un fichier de données hors de
-`evaluations/jeux/` (`.csv`, `.tsv`, `.parquet`, `.xlsx`, `.db`, `.sqlite`, et
+**Fichiers interdits.** Un `.env` suivi. Un fichier de données hors d'un dossier
+`evaluations/jeux/` (celui d'un skill ou du socle) (`.csv`, `.tsv`, `.parquet`, `.xlsx`, `.db`, `.sqlite`, et
 aussi `.json`/`.jsonl` volumineux). Un fichier de plus de 5 Mo. Un notebook
 contenant `"output_type"`. Un fichier de trace.
 
-**Contenu du jeu d'évaluation.** `evaluations/jeux/` est la seule zone
+**Contenu du jeu d'évaluation.** Les dossiers `evaluations/jeux/` (un par
+skill, et celui du socle) sont la seule zone
 autorisée, à la condition que son contenu soit **inventé**. Si un cas ajouté
 ressemble à un document réel — vocabulaire trop spécifique, référence
 identifiable, cohérence trop grande avec un métier précis — signale-le. C'est

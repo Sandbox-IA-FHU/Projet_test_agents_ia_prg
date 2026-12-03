@@ -23,6 +23,10 @@ traces/
 
 # Les jeux d'évaluation sont des données inventées : eux vivent dans le dépôt.
 !**/evaluations/jeux/**
+# Sauf un acte Word : les jeux décrivent les actes en texte, un .docx ici
+# serait un acte réel déposé par erreur.
+**/evaluations/jeux/**/*.docx
+**/evaluations/jeux/**/*.doc
 
 # Python
 __pycache__/

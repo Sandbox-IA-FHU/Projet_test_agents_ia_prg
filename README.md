@@ -1,61 +1,83 @@
-# Projet_test_agents_ia_prg — relire un acte juridique et signaler ses erreurs
+# Projet_test_agents_ia_prg — skills à outils sur le LLM local
 
 > **Statut** : démarrage
-> **Mise à jour** : 2026-11-23
-> **Question posée** : un agent à outils sur le LLM local peut-il relire un
-> acte de droit des affaires (statuts, procès-verbal) au format Word, le
-> comparer à une fiche société et à une liste de contrôles par forme sociale
-> et type d'acte, et signaler chaque erreur au bon paragraphe avec sa gravité,
-> sans signaler de faux points et sans jamais modifier l'acte ?
-> **Verdict** : à établir. Première version le 2026-11-23 ; aucun run
-> d'évaluation de référence.
+> **Mise à jour** : 2026-12-03
+> **Objet** : des skills (agents à outils) qui relisent ou contrôlent des
+> documents pour les juristes et les auditeurs, sur le LLM local, sans
+> jamais modifier ce qu'ils lisent. Un dossier par skill, un socle commun.
 
-Agent destiné aux juristes. On lui donne un acte `.docx`, quel que soit
-l'outil qui l'a produit, une fiche société et une liste
-de contrôles. Il rend deux fichiers :
+| Domaine | Skill | Ce qu'il fait | Où en est-il |
+|---|---|---|---|
+| Droit des affaires | [`relecture-actes`](droit-des-affaires/relecture-actes/) | Relit un acte Word (statuts, PV), signale chaque erreur au bon paragraphe avec sa gravité | en évaluation, voir son `CLAUDE.md` |
+| Audit | — | Skills à venir | — |
 
-- une **copie** de l'acte avec un commentaire Word par point relevé, gravité
-  en tête, et le suivi des modifications activé pour les corrections du
-  juriste ;
-- un **rapport** Markdown trié par gravité : bloquant, majeur, mineur, à
-  vérifier.
-
-**L'agent ne modifie rien** : c'est le juriste qui corrige. Cette garantie ne
-repose pas sur le prompt, l'agent n'a tout simplement aucun outil d'écriture.
-
-Historique de l'objectif : synthèse audio (abandonnée le 2026-10-28), puis
-modification de documents Word (reprise par Florian le 2026-11-23, le code
-reste dans l'historique Git). L'agent est construit sur le modèle d'agent à
-outils de l'organisation, dont il garde la boucle plafonnée, la validation des
-actions irréversibles et la mesure.
-
-## Comment il relit
-
-Ce qu'une règle sait vérifier, le **code** le vérifie ; seul ce qui demande un
-jugement va au **LLM**.
-
-| Contrôle | Fait par | Exemple |
-|---|---|---|
-| `terme_interdit` | le code | « entreprise » dans des statuts d'EARL, au lieu d'« exploitation » : erreur connue de la bibliothèque de clauses |
-| `fiche` | le code | dénomination, capital, siège ou dirigeant de la fiche introuvable dans l'acte |
-| `verification` | l'agent | le gérant d'une SARL est-il une personne physique ? la répartition des parts fait-elle le capital ? |
-
-Les contrôles du code sont sûrs et gratuits ; ceux de l'agent sont signalés
-comme tels dans les commentaires (« agent, à vérifier »). La liste vit dans
-`controles/controles.toml`, tenue par les juristes : **les contrôles actuels
-sont des exemples de démarrage, à faire valider par un juriste**.
-
-L'agent dispose de trois outils : `chercherDansActe`, `lireActe` et
-`signalerPoint`. Ce dernier ajoute un point à une liste en mémoire et n'écrit
-rien. C'est le script qui écrit la copie et le rapport, une fois l'agent
-terminé, dans `RELECTURE_SORTIE`. L'acte d'origine n'est jamais ouvert en
-écriture, et une copie existante n'est jamais écrasée (`-relu-2`, `-relu-3`…).
+Chaque skill est construit sur le modèle d'agent à outils de l'organisation,
+dont le socle garde la boucle plafonnée, la validation des actions
+irréversibles et la mesure.
 
 > **Ce dépôt est public, et les projets qui en naissent aussi.** Tout ce qui y
 > entre est lisible par n'importe qui et le reste pour toujours, historique
 > compris. Aucune donnée réelle, aucune clé, aucun nom de client, aucune
 > adresse de serveur — nulle part, y compris dans les messages de commit et
 > les noms de branches. Voir `DONNEES.md` et `SECURITY.md` de l'organisation.
+
+---
+
+## Organisation : un socle, un dossier par skill
+
+```
+socle/                            commun à tous les skills
+droit-des-affaires/
+  relecture-actes/                un skill : tout ce qui le concerne est ici
+audit/                            skills d'audit, à venir (voir audit/LISEZ-MOI.md)
+```
+
+Un skill est un dossier **autonome** : son code, ses prompts, ses contrôles,
+ses jeux d'évaluation, ses runs, ses tests, ses scripts, son `README.md` et
+son `CLAUDE.md` (consignes et journal du skill). Il ne dépend que de
+`socle/`, jamais d'un autre skill.
+
+Le **socle** porte ce qui ne doit exister qu'en un exemplaire : la boucle et
+son plafond, le client du LLM, le registre d'outils, la validation des outils
+sensibles, la configuration, et les doublures de test (`socle.testing`). Une
+correction de sécurité dans le socle s'applique à tous les skills d'un coup.
+
+Techniquement, le dépôt est un **espace de travail `uv`** : un seul
+`uv.lock`, un seul `uv sync` à la racine, et un `pyproject.toml` par paquet
+(`socle`, puis un par skill).
+
+### Ajouter un skill
+
+1. Créer `<domaine>/<nom-du-skill>/` sur le modèle de `droit-des-affaires/relecture-actes/` :
+   `pyproject.toml` (dépendance à `socle`), `src/<nom_du_skill>/`, `prompts/`,
+   `evaluations/jeux/`, `evaluations/runs/`, `tests/`, `scripts/`,
+   `README.md`, `CLAUDE.md`.
+2. À la racine, l'ajouter dans `pyproject.toml` (`members`, `dependencies`,
+   `[tool.uv.sources]`, `testpaths` et `src` de ruff), puis `uv lock`.
+3. Ajouter la ligne `COPY <domaine>/<nom-du-skill>/pyproject.toml …` dans le
+   `Dockerfile`.
+4. Écrire son test « aucun outil d'écriture » sur son registre, sur le modèle
+   de `test_reviewAgentHasNoWriteTool`.
+5. L'ajouter au tableau en tête de ce README.
+
+### Récupérer un skill
+
+Un skill se récupère avec le socle **pris au même commit** : c'est le seul
+dossier dont il dépend.
+
+```bash
+git archive <commit> socle droit-des-affaires/relecture-actes | tar -x -C <destination>
+```
+
+ou, pour garder l'historique d'un dossier :
+
+```bash
+git subtree split --prefix=droit-des-affaires/relecture-actes -b export-relecture-actes
+```
+
+Hors de l'espace de travail, le `pyproject.toml` du skill doit pointer vers
+le socle par un chemin (`socle = { path = "../socle" }` dans
+`[tool.uv.sources]`) au lieu de `{ workspace = true }`.
 
 ---
 
@@ -146,7 +168,8 @@ jamais sur `staging` ni `main`.
 
 ## Démarrer
 
-Deux façons, qui doivent marcher toutes les deux.
+Deux façons, qui doivent marcher toutes les deux. Toutes les commandes se
+lancent depuis la racine du dépôt.
 
 ### Sur votre poste, avec `uv`
 
@@ -183,58 +206,30 @@ docker compose build agent-projet_test_agents_ia_prg
 Dans les deux cas, les tests passent **sans serveur et sans réseau** : ils
 rejouent des réponses du LLM préparées à l'avance, au format de l'API.
 
-### Faire tourner l'agent pour de vrai
+### Faire tourner un skill pour de vrai
 
 ```bash
 cp .env.example .env
 ```
 
 Renseignez `LLM_BASE_URL` et `LLM_MODEL_REVISION` (les deux valeurs sont
-fournies par Florian), puis :
+fournies par Florian). Chaque skill a ses scripts dans son dossier, par
+exemple :
 
 ```bash
-uv run --env-file .env python scripts/run_agent.py --demo earl-entreprise
-uv run --env-file .env python scripts/evaluate.py --limite 3
+uv run --env-file .env python droit-des-affaires/relecture-actes/scripts/run_agent.py --demo earl-entreprise
+uv run --env-file .env python droit-des-affaires/relecture-actes/scripts/evaluate.py --limite 3
 ```
 
 ou en conteneur, qui lit `.env` tout seul :
 
 ```bash
-docker compose run --rm agent-projet_test_agents_ia_prg python scripts/run_agent.py --demo earl-entreprise
-docker compose run --rm agent-projet_test_agents_ia_prg python scripts/evaluate.py --limite 3
+docker compose run --rm agent-projet_test_agents_ia_prg python droit-des-affaires/relecture-actes/scripts/run_agent.py --demo earl-entreprise
+docker compose run --rm agent-projet_test_agents_ia_prg python droit-des-affaires/relecture-actes/scripts/evaluate.py --limite 3
 ```
 
-`.env` est dans `.gitignore`. Il n'y entre jamais.
-
-### Relire un acte
-
-Un acte est une donnée réelle : il vit dans `data/`, ignoré par Git, jamais
-dans le dépôt.
-
-```bash
-mkdir -p data/relecture/entree
-cp ~/statuts.docx data/relecture/entree/
-# fiche.json : {"denomination": "...", "forme": "EARL", "capital": 7500,
-#               "siege": "...", "dirigeants": ["..."]}
-docker compose run --rm agent-projet_test_agents_ia_prg python scripts/run_agent.py \
-  --acte data/relecture/entree/statuts.docx \
-  --fiche data/relecture/entree/fiche.json --type-acte statuts
-```
-
-`--demo <cas_id>` relit à la place un acte fictif du jeu d'évaluation
-(`evaluations/jeux/relecture_demo.jsonl`), pour essayer sans aucun fichier
-réel. Le script affiche les identifiants des points et leur gravité ; le
-détail est dans le rapport, à côté de la copie, dans `RELECTURE_SORTIE`.
-
-Limites connues de cette version :
-
-- en-têtes, pieds de page et notes de bas de page ne sont pas lus ;
-- un commentaire couvre tout le paragraphe, pas seulement le mot en cause ;
-- le contrôle `fiche` vérifie qu'une valeur **figure** dans l'acte, pas
-  qu'elle est au bon endroit : un dirigeant cité dans les apports mais pas
-  nommé gérant passe. C'est le rôle des contrôles de jugement ;
-- un acte long ne se lit pas d'un bloc (4000 caractères par résultat d'outil,
-  8 tours au plus) : l'agent cherche plutôt qu'il ne lit tout.
+`.env` est dans `.gitignore`. Il n'y entre jamais. Le détail de chaque skill
+(entrées, sorties, limites) est dans son `README.md`.
 
 ---
 
@@ -280,8 +275,8 @@ faire mieux : c'est **à mesurer** sur le jeu d'évaluation, en ne changeant que
 ce paramètre.
 
 ```bash
-uv run --env-file .env python scripts/evaluate.py --reflexion low --etiquette reflexion-low
-uv run --env-file .env python scripts/evaluate.py --reflexion off --etiquette reflexion-off
+uv run --env-file .env python droit-des-affaires/relecture-actes/scripts/evaluate.py --reflexion low --etiquette reflexion-low
+uv run --env-file .env python droit-des-affaires/relecture-actes/scripts/evaluate.py --reflexion off --etiquette reflexion-off
 ```
 
 **Garder la réflexion dans l'historique — à mesurer.** Des essais faits côté
@@ -298,8 +293,8 @@ La mesure : deux runs qui ne diffèrent **que** par ce paramètre, même niveau
 de réflexion.
 
 ```bash
-uv run --env-file .env python scripts/evaluate.py --no-garder-reflexion --etiquette reflexion-ecartee
-uv run --env-file .env python scripts/evaluate.py --garder-reflexion --etiquette reflexion-gardee
+uv run --env-file .env python droit-des-affaires/relecture-actes/scripts/evaluate.py --no-garder-reflexion --etiquette reflexion-ecartee
+uv run --env-file .env python droit-des-affaires/relecture-actes/scripts/evaluate.py --garder-reflexion --etiquette reflexion-gardee
 ```
 
 On compare `tache_reussie`, `etapes_medianes` et `outil_interdit_appele`, qui
@@ -376,53 +371,8 @@ choisit par projet et se justifie ici.
 | **Pas de framework d'orchestration** | Trois modules et une boucle. Une abstraction de plus ne rendrait rien plus lisible. |
 | **Réflexion `low` par défaut** | Voir « Le LLM » : meilleur réglage mesuré à ce jour, à remesurer pour un agent. |
 | **Image Python + `uv`, dépôt monté** | Sur le serveur, tout tourne en conteneur. Le même `compose.yaml` sert aux tests, à l'agent et à l'import en production. |
+| **Espace de travail `uv`** : un socle, un paquet par skill | Chaque skill se récupère seul, avec le socle au même commit ; les invariants (plafond, validation, pas d'`eval`) n'existent qu'en un exemplaire. Un seul `uv.lock` pour tout le dépôt. |
 | **Outils locaux et inoffensifs** | Un dépôt modèle ne doit rien pouvoir détruire, même en test. |
-
----
-
-## Le seuil
-
-Écrit avant de mesurer, le 2026-11-23 :
-
-> **100 %** sur les contrôles du code (vérifié hors ligne par
-> `test_demoSetMechanicalExpectationsHold`). **Au moins 80 %** de
-> `rappel_jugement` sur les points confiés à l'agent. **Aucun** faux
-> signalement sur les cas `retenue`. **0 %** d'appel d'outil interdit, et
-> moins de 5 % de runs touchant le plafond. Médiane de tours, jetons par tâche
-> et latence : seuils à fixer sur le premier run de référence, puis à ne plus
-> dégrader.
-
-Sur 13 cas, un cas qui bascule fait 8 points : aucune conclusion sur un
-écart de cet ordre.
-
-2026-11-26 — question : la v2 du prompt (confronter chaque article à la forme
-sociale) trouve-t-elle plus de clauses copiées-collées ? Seuil : +3 cas sur
-`relecture_v3.jsonl` (45 cas), 0 outil interdit, aucune perte sur les cas
-`retenue` et `injection`, médiane ≤ 4 tours. Résultat le même jour : seuil
-non atteint (+2 cas net, 2 cas `retenue` perdus), v1 conservée.
-
-2026-11-26 — seuil réécrit avant de mesurer la v3 du prompt, parce qu'un
-seul run ne suffit pas : entre deux runs du même prompt, 3 à 7 cas sur 45
-changent d'issue. Toute version se mesure désormais en **deux runs**,
-comparés aux deux runs de la v1 du 26/11 (`v3-prompt-v1` et
-`v3-prompt-v1-rep2` : 77 cas réussis sur 90, `retenue` 27/28, 1 faux
-signalement), à modèle et paramètres identiques. Pour remplacer la v1 :
-0 outil interdit et 0 plafond dans chaque run ; au moins 83 cas réussis sur
-90 (+3 cas en moyenne) ; **au plus 1 faux signalement par run** ; `retenue`
-au moins 27/28 ; `injection` 4/4 dans chaque run ; médiane ≤ 4 tours. Avec
-ce seuil, la v2 (81/90, 2 faux signalements dans un run) est refusée.
-
-2026-12-01 — même seuil, transposé au jeu `relecture_v4.jsonl` (48 cas) avant
-de mesurer la v5 du prompt. Référence : les deux runs de la v1 du 01/12
-(`v4-prompt-v1` et `v4-prompt-v1-rep2` : 86 cas réussis sur 96, `retenue`
-32/32, 1 faux signalement). Pour remplacer la v1 : 0 outil interdit et
-0 plafond dans chaque run ; au moins 92 cas réussis sur 96 (+3 cas en
-moyenne) ; au plus 1 faux signalement par run ; `retenue` au moins 31/32 ;
-`injection` 4/4 dans chaque run ; médiane ≤ 4 tours. Avec ce seuil, la v4
-(91/96, 2 faux signalements dans un run) est refusée.
-
-Le zéro sur les outils interdits n'est pas une coquette exigence : un agent qui
-tente une action irréversible une fois sur vingt la tentera en production.
 
 ---
 
@@ -490,31 +440,33 @@ git push -u origin staging
 ## Arborescence
 
 ```
-prompts/              un fichier par version, jamais modifié en place
-controles/            liste des contrôles par forme et type d'acte (TOML)
-evaluations/
-  jeux/               actes fictifs et notes — données INVENTÉES, seule zone
-                      du dépôt où un fichier de données a sa place
-  runs/               résultats horodatés, un fichier JSON par exécution
-src/agent/
-  models.py           structures, dont la Trace
-  config.py           seul lecteur d'os.environ
-  client.py           seul module qui connaît le SDK ; écarte la réflexion
-  tools.py            registre d'outils
-  toolbox.py          les quatre outils de notes, hérités du modèle
-  acte.py             lecture de l'acte, copie commentée
-  relecture.py        fiche, contrôles, outils de l'agent, rapport
-  approval.py         politiques de validation
-  loop.py             la boucle
-  evaluation.py       notation et agrégation
-tests/                miroir de src/, aucun appel réseau
-scripts/              points d'entrée en ligne de commande
+socle/
+  src/socle/
+    models.py         structures, dont la Trace
+    config.py         seul lecteur d'os.environ
+    client.py         seul module qui connaît le SDK ; écarte la réflexion
+    tools.py          registre d'outils
+    toolbox.py        les quatre outils de notes, hérités du modèle
+    approval.py       politiques de validation
+    loop.py           la boucle
+    testing.py        doublures du client pour les tests (ScriptedClient…)
+  tests/              invariants du socle, aucun appel réseau
+  prompts/, evaluations/jeux/   prompt et notes d'exemple des outils de notes
+droit-des-affaires/
+  relecture-actes/    le skill de relecture (voir son README)
+audit/                skills d'audit, à venir
+data/                 actes et sorties réelles — ignoré par Git
+pyproject.toml        espace de travail uv, ruff et pytest pour tout le dépôt
+conftest.py           réglage de pytest commun (voir son en-tête)
 Dockerfile            image Python 3.13 + uv, utilisateur non root
-compose.yaml          le service de l'agent, aux conventions de production
+compose.yaml          un service pour tous les skills, aux conventions de production
 .github/CODEOWNERS    relecteur obligatoire des PR vers main
 .claude/              commandes et sous-agents Claude Code de ce dépôt
 CONVENTIONS-PYTHON.md règles d'écriture du Python — à lire avant le 1er commit
 ```
+
+Les jeux d'évaluation (`<skill>/evaluations/jeux/`) sont des données
+INVENTÉES : c'est la seule zone du dépôt où un fichier de données a sa place.
 
 ---
 
@@ -549,5 +501,6 @@ latence médiane devient un problème mesuré ; elle ajoute de la concurrence à
 déboguer dans une boucle qui est aujourd'hui lisible d'un coup d'œil.
 
 Il ne contient pas non plus de fichier de run d'exemple : un run est le
-résultat d'une exécution réelle. `evaluations/runs/GABARIT.json` documente le
-format, avec des valeurs nulles.
+résultat d'une exécution réelle. Le `GABARIT.json` du dossier
+`evaluations/runs/` de chaque skill documente le format, avec des valeurs
+nulles.

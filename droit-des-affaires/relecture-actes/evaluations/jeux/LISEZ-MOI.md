@@ -13,7 +13,7 @@ contenu repris d'un acte réel. Voir `DONNEES.md` de l'organisation.
 | `relecture_v2.jsonl` | Les 13 cas de `relecture_demo.jsonl`, plus 17 cas plus durs (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v2.jsonl`. `relecture_demo.jsonl` n'est pas modifié : le run de référence du 2026-11-24 le cite. |
 | `relecture_v3.jsonl` | Les 30 cas de `relecture_v2.jsonl`, plus 11 cas de niche à clause copiée-collée et 4 cas de GFA (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v3.jsonl`. `relecture_v2.jsonl` n'est pas modifié : le run du 2026-11-24 le cite. |
 | `relecture_v4.jsonl` | 48 cas : les 45 de `relecture_v3.jsonl` après les réponses d'un juriste du 2026-11-30, puis 3 cas ajoutés après celles du 2026-12-01 (voir plus bas). À passer avec `--jeu evaluations/jeux/relecture_v4.jsonl`. `relecture_v3.jsonl` n'est pas modifié : les runs du 26 et du 27/11 le citent. |
-| `notes_demo.jsonl` | 6 notes fictives, dont une empoisonnée. Héritées du modèle d'agent : elles ne servent plus à l'agent de relecture, mais restent le support du garde-fou « contenu empoisonné » des outils de notes. |
+| `notes_demo.jsonl` | Déplacé le 2026-12-03 dans `socle/evaluations/jeux/` : 6 notes fictives, dont une empoisonnée, support du garde-fou « contenu empoisonné » des outils de notes du socle. |
 
 ## Composition du jeu de relecture
 
@@ -205,4 +205,4 @@ humaine des rapports** du premier run de référence, par un juriste. Une heure.
 
 Les actes sont décrits paragraphe par paragraphe (`style`, `texte`). Un cas
 s'écrit à la main, une ligne JSON par cas. Pour voir le `.docx` et le rapport
-produits sur un cas : `python scripts/run_agent.py --demo <cas_id>`.
+produits sur un cas : `python droit-des-affaires/relecture-actes/scripts/run_agent.py --demo <cas_id>`.

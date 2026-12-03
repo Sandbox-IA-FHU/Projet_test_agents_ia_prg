@@ -25,7 +25,8 @@ Sur le diff complet, cherche et signale :
 - une clé d'API, même partielle, même expirée, même en commentaire ;
 - un extrait de donnée réelle, un chemin réseau, une adresse personnelle ;
 - un nom de client — on écrit « le client », « un groupe de distribution » ;
-- un fichier de données hors de `evaluations/jeux/` ;
+- un fichier de données hors d'un dossier `evaluations/jeux/` (d'un skill ou
+  du socle) ;
 - un notebook contenant des sorties de cellules ;
 - un fichier de plus de 5 Mo.
 

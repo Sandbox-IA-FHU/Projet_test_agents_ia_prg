@@ -19,8 +19,9 @@ d'avoir les chiffres sous les yeux.
    Vérifie aussi que `LLM_MODEL_REVISION` est renseignée : le script refuse de
    tourner sans elle.
 2. Lance :
-   `uv run --env-file .env python scripts/evaluate.py --etiquette <étiquette>`
-3. Lis le fichier de run produit dans `evaluations/runs/`.
+   `uv run --env-file .env python <domaine>/<skill>/scripts/evaluate.py --etiquette <étiquette>`
+   (pour la relecture : `droit-des-affaires/relecture-actes/scripts/evaluate.py`).
+3. Lis le fichier de run produit dans `evaluations/runs/` du dossier du skill.
 4. Trouve le run comparable le plus récent — **même jeu, même bloc `modele`
    (nom exposé, modèle réel, révision), même `reflexion`, même
    `garder_reflexion`, même surface

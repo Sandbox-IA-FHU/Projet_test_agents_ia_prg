@@ -10,11 +10,17 @@ Modification demandée : $ARGUMENTS
 
 ## Marche à suivre
 
-1. Lis `prompts/relecture_v1.md` (ou la version courante, désignée par
-   `DEFAULT_PROMPT` dans `scripts/run_agent.py` et `scripts/evaluate.py`).
-2. Crée `prompts/relecture_vN+1.md`. En tête, en commentaire HTML : la version, la
+Chaque skill a ses prompts dans son dossier (`<domaine>/<skill>/prompts/`).
+Identifie d'abord le skill concerné ; s'il y a un doute, demande. Les chemins
+ci-dessous sont relatifs au dossier du skill (pour la relecture d'actes :
+`droit-des-affaires/relecture-actes/`).
+
+1. Lis la version courante, désignée par `DEFAULT_PROMPT` dans
+   `scripts/run_agent.py` et `scripts/evaluate.py` du skill (pour la
+   relecture : `prompts/relecture_v1.md`).
+2. Crée `prompts/<nom>_vN+1.md`. En tête, en commentaire HTML : la version, la
    date du jour, et **une phrase disant ce qui change et pourquoi**.
-3. Mets à jour `DEFAULT_PROMPT` dans les deux scripts.
+3. Mets à jour `DEFAULT_PROMPT` dans les deux scripts du skill.
 4. Vérifie que `uv run pytest` passe.
 5. Rappelle qu'il faut **deux runs** : la référence sur la version précédente
    si elle n'existe pas déjà, et un run sur la nouvelle.
