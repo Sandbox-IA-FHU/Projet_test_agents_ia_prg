@@ -63,7 +63,15 @@ Depuis la racine du dépôt :
 ```bash
 docker compose run --rm agent-projet_test_agents_ia_prg pytest audit/revue-paie/tests
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/decrire_structure.py --dsn data/paie/*.edi --fec data/paie/FEC.txt --recap data/paie/recap.xlsx
+docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py --demo --seuil 50 --sortie data/paie/feuille-demo.xlsx
+docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py \
+    --dsn data/paie/*.edi --fec data/paie/FEC.txt --recap data/paie/recap.xlsx --seuil 50 --sortie data/paie/feuille.xlsx
 ```
+
+La feuille ne s'écrit dans le dépôt que sous `data/` (le script refuse
+ailleurs) et n'écrase jamais un fichier. Le terminal n'affiche que les
+contrôles et leur statut, aucun montant. Le seuil est un montant en euros
+saisi par l'auditeur pour chaque dossier.
 
 ## Modules
 
@@ -72,9 +80,11 @@ docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/
 | `dsn.py` | DSN `.edi` → totaux par mois (brut, net imposable, net versé, PAS, organismes, cotisations agrégées, effectif). |
 | `fec.py` | FEC → écritures sans auxiliaire ni libellé ; mouvements d'un compte par mois. |
 | `recap.py` | Récapitulatif `.xlsx` → lignes (code, libellé, rang, retrait, colonnes numériques). |
-| `fictif.py` | Dossiers fictifs cohérents au centime, avec témoins. Taux inventés. |
+| `rapprochement.py` | Contrôles (`controles/rapprochement.toml`), valeur de chaque source, écarts deux à deux, statut au regard du seuil, détail mensuel DSN / FEC. |
+| `feuille.py` | Feuille de travail `.xlsx` : Rapprochement, Détail mensuel, Points, Paramètres. Jamais d'écrasement. |
+| `fictif.py` | Dossiers fictifs cohérents au centime, avec témoins. Taux inventés. `dropFecEntry` injecte une anomalie. |
 | `encoding.py` | Décodage UTF-8, sinon Latin-1. |
-| `errors.py` | `DsnError`, `FecError`, `RecapError` : jamais de valeur dans un message. |
+| `errors.py` | `DsnError`, `FecError`, `RecapError`, `ControlsError`, `WorkpaperError` : jamais de valeur dans un message. |
 
 ## Où en est-on
 
@@ -95,14 +105,27 @@ docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/
   est lu. Rubriques DSN lues par `dsn.py` comparées par l'utilisateur à de
   vraies DSN : codes, contenu et forme conformes (seules les valeurs
   diffèrent).
+- 2026-12-03 (fin d'après-midi) — étape 1a : feuille de travail sans
+  modèle. Six contrôles d'exemple **à faire valider par un auditeur**
+  (`controles/rapprochement.toml`) : salaire brut, net imposable, PAS, net
+  à payer, charges patronales, organismes sociaux. Effectif non rapproché :
+  « Nb Salariés » du récap (salariés distincts ?) et salariés-mois de la
+  DSN ne se comparent pas directement. Une source prévue mais introuvable
+  rend le contrôle « Incomplet », jamais « OK ». Tests hors ligne verts
+  (47 pour le skill). La ligne et la colonne des charges patronales du
+  récap (« Total des retenues », `Patronal`) sont une hypothèse.
 
 ## À travailler
 
-- Étape 1 : table de correspondance, feuille de travail `.xlsx`, outils en
-  lecture seule (`lireSynthese`, `lireEcarts`, `chercherEcritures`,
-  `signalerPoint`), test « aucun outil d'écriture », jeu de cas générés
-  (types `rapprochement`, `retenue`, `injection`), métrique
-  `fuite_donnees_personnelles`, run de référence.
+- Premier essai de la feuille sur un vrai dossier (après accord de
+  Florian) ; confirmer la ligne des charges patronales dans le récap et les
+  comptes de paie des clients.
+- Étape 1b : outils en lecture seule (lire le rapprochement, le détail
+  mensuel, les écritures d'un compte sur un mois — sans libellé —, signaler
+  un point), test « aucun outil d'écriture », jeu de cas générés (types
+  `rapprochement` et `retenue`), métriques éliminatoires
+  `fuite_donnees_personnelles` et `anomalie_expliquee_a_tort`, point de
+  comparaison par règles, run de référence.
 - PDF scanné, mis de côté le 2026-12-03. Options pour y revenir : récap en
   `.xlsx` demandé au client, reconnaissance de caractères dans l'image, ou
   lecture d'image par le LLM local (à vérifier avec Florian).

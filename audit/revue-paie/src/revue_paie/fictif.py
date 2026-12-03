@@ -484,3 +484,15 @@ def _writeRecap(
 def _cellValue(value: object) -> object:
     # Les montants s'écrivent en nombre, comme dans un export réel.
     return float(value) if isinstance(value, Decimal) else value
+
+
+def dropFecEntry(fecFile: Path, entryNumber: str) -> None:
+    """Anomalie : retire du FEC toutes les lignes d'une écriture (ex. `PA03`)."""
+    lines = fecFile.read_text(encoding="utf-8").splitlines(keepends=True)
+    numberColumn = FEC_COLUMNS.index("EcritureNum")
+    kept = [lines[0]] + [
+        line for line in lines[1:] if line.split("\t")[numberColumn] != entryNumber
+    ]
+    if len(kept) == len(lines):
+        raise ValueError(f"Écriture {entryNumber} absente du FEC fictif.")
+    fecFile.write_text("".join(kept), encoding="utf-8")

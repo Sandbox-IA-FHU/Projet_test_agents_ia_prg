@@ -16,3 +16,11 @@ class FecError(Exception):
 
 class RecapError(Exception):
     """Récapitulatif de paie introuvable ou sans tableau reconnaissable."""
+
+
+class ControlsError(Exception):
+    """Fichier de contrôles du rapprochement invalide."""
+
+
+class WorkpaperError(Exception):
+    """Feuille de travail impossible à écrire."""

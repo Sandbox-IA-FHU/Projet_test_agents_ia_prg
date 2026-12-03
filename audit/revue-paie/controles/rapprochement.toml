@@ -1,0 +1,65 @@
+# Contrôles du rapprochement DSN / récapitulatif de paie / FEC.
+#
+# ⚠ EXEMPLES DE DÉMARRAGE, À FAIRE VALIDER PAR UN AUDITEUR. Ils servent à
+# produire la feuille de travail et à évaluer le skill ; leur pertinence
+# d'audit n'a pas été vérifiée. Aucun nom de client, aucune donnée réelle
+# ici : ce dépôt est public. Un plan de comptes propre à un client se règle
+# dans une copie de ce fichier rangée dans data/, passée par --controles.
+#
+# Paramètre commun :
+#   journaux_a_nouveaux  codes de journal des à-nouveaux, écartés du FEC
+#                        (sinon le solde d'ouverture du 421 compterait
+#                        comme une paie de l'exercice)
+#
+# Un contrôle par bloc [[controle]] ; au moins deux sources sur trois.
+#   id        identifiant unique, cité dans la feuille
+#   libelle   ce que l'auditeur lit
+#   recap     ligne du récapitulatif : ligne (libellé, sans casse ni accent),
+#             rang (facultatif, si le libellé se répète) ou code, et
+#             colonne (en-tête du récapitulatif)
+#   dsn       total de la DSN : brut | net_imposable | pas | net_verse |
+#             versements_organismes
+#   fec       comptes (préfixes) et sens : debit | credit |
+#             debit_moins_credit | credit_moins_debit
+
+journaux_a_nouveaux = ["AN", "RAN", "ANO"]
+
+[[controle]]
+id = "salaire-brut"
+libelle = "Salaire brut"
+recap = { ligne = "Salaire Brut", colonne = "Salarial" }
+dsn = "brut"
+fec = { comptes = ["641"], sens = "debit_moins_credit" }
+
+[[controle]]
+id = "net-imposable"
+libelle = "Net imposable"
+recap = { ligne = "Net imposable", colonne = "Salarial" }
+dsn = "net_imposable"
+
+[[controle]]
+id = "pas"
+libelle = "Impôt prélevé à la source"
+recap = { ligne = "Impôt sur le revenu prélevé à la source - PAS", colonne = "Salarial" }
+dsn = "pas"
+fec = { comptes = ["4421"], sens = "credit" }
+
+[[controle]]
+id = "net-a-payer"
+libelle = "Net à payer"
+recap = { ligne = "Net à payer", colonne = "Salarial" }
+dsn = "net_verse"
+fec = { comptes = ["421"], sens = "credit" }
+
+[[controle]]
+id = "charges-patronales"
+libelle = "Charges patronales"
+# Ligne et colonne à confirmer sur un vrai récapitulatif.
+recap = { ligne = "Total des retenues", colonne = "Patronal" }
+fec = { comptes = ["645"], sens = "debit_moins_credit" }
+
+[[controle]]
+id = "organismes-sociaux"
+libelle = "Cotisations dues aux organismes sociaux"
+dsn = "versements_organismes"
+fec = { comptes = ["431", "437"], sens = "credit" }

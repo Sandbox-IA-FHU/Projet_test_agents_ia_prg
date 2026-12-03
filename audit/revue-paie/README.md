@@ -5,8 +5,24 @@ valeurs de la **DSN**, du **récapitulatif de paie et de charges sociales** et
 du **FEC** côte à côte, les écarts, et pour chaque écart significatif une
 explication trouvée dans les écritures ou un point à investiguer.
 
-> **Statut** : étape 0 — lecture des trois sources et dossiers fictifs.
-> Pas encore d'agent ni de feuille de travail. Voir `CLAUDE.md`.
+> **Statut** : étape 1a — la feuille de travail est produite par le code,
+> sans modèle. Le skill qui commente les écarts (1b) est à venir. Voir
+> `CLAUDE.md`.
+
+## Produire la feuille de travail
+
+```bash
+docker compose run --rm agent-projet_test_agents_ia_prg \
+    python audit/revue-paie/scripts/feuille_de_travail.py \
+    --dsn data/paie/*.edi --fec data/paie/FEC.txt --recap data/paie/recap.xlsx \
+    --seuil 50 --sortie data/paie/feuille.xlsx
+```
+
+`--demo` à la place des trois sources produit la feuille d'un dossier
+fictif. Onglets : **Rapprochement** (récap / DSN / FEC, écarts, statut),
+**Détail mensuel** (DSN contre FEC), **Points** (rempli plus tard par le
+skill), **Paramètres**. Les contrôles sont dans `controles/rapprochement.toml`
+(exemples à faire valider par un auditeur).
 
 ## Ce que le skill lit
 

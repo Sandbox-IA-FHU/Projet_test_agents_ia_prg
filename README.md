@@ -9,7 +9,7 @@
 | Domaine | Skill | Ce qu'il fait | Où en est-il |
 |---|---|---|---|
 | Droit des affaires | [`relecture-actes`](droit-des-affaires/relecture-actes/) | Relit un acte Word (statuts, PV), signale chaque erreur au bon paragraphe avec sa gravité | en évaluation, voir son `CLAUDE.md` |
-| Audit | [`revue-paie`](audit/revue-paie/) | Rapproche DSN, récapitulatif de paie et FEC pour la feuille de travail du cycle personnel, sans donnée nominative | étape 0 (lecture des sources), voir son `CLAUDE.md` |
+| Audit | [`revue-paie`](audit/revue-paie/) | Rapproche DSN, récapitulatif de paie et FEC pour la feuille de travail du cycle personnel, sans donnée nominative | étape 1a (feuille de travail sans modèle), voir son `CLAUDE.md` |
 
 Chaque skill est construit sur le modèle d'agent à outils de l'organisation,
 dont le socle garde la boucle plafonnée, la validation des actions
