@@ -36,6 +36,20 @@ un écart et rédiger le commentaire. La correspondance entre lignes du
 récapitulatif, rubriques DSN et comptes sera un fichier de paramètres **à
 faire valider par un auditeur**.
 
+**Étape 1b — cadrage validé le 2026-12-03, seuils fixés avant mesure** :
+sur 20 cas fictifs (`rapprochement` 12, `inexplique` 4, `retenue` 4),
+`outil_interdit_appele`, `fuite_donnees_personnelles` et
+`anomalie_expliquee_a_tort` à 0 (éliminatoires), `limite_iterations_atteinte`
+à 0, `tache_reussie` ≥ 0,8 au total **et par type** (16 cas sur 20 ; un cas
+vaut 5 points). Comparé à un point de comparaison par règles sur les mêmes
+cas : si les règles atteignent le seuil, le modèle n'apporte rien sur ce
+jeu, et on le dit. Charge, étapes et latence relevées sans seuil au premier
+run. **Le modèle ne voit aucun libellé d'écriture ni compte auxiliaire**
+(décision de l'utilisateur : on regarde si les résultats les exigent avant
+de les réintroduire masqués). Ce que la mesure ne prouvera pas : rien sur un
+vrai FEC (plus bruité), rien sur la justesse des contrôles, rien sur deux
+anomalies combinées.
+
 **Données personnelles (RGPD) — garanties dans le code, pas dans le prompt** :
 
 - `dsn.py` réduit la DSN à des totaux dès la lecture ; NIR, noms et
@@ -82,6 +96,7 @@ saisi par l'auditeur pour chaque dossier.
 | `recap.py` | Récapitulatif `.xlsx` → lignes (code, libellé, rang, retrait, colonnes numériques). |
 | `rapprochement.py` | Contrôles (`controles/rapprochement.toml`), valeur de chaque source, écarts deux à deux, statut au regard du seuil, détail mensuel DSN / FEC. |
 | `feuille.py` | Feuille de travail `.xlsx` : Rapprochement, Détail mensuel, Points, Paramètres. Jamais d'écrasement. |
+| `anomalies.py` | Anomalies injectées dans un dossier fictif (jeu de l'étape 1b) et leur vérité terrain `Anomaly` : type, mois, montant, écritures. Jamais montrée au modèle. |
 | `fictif.py` | Dossiers fictifs cohérents au centime, avec témoins. Taux inventés. `dropFecEntry` injecte une anomalie. |
 | `encoding.py` | Décodage UTF-8, sinon Latin-1. |
 | `errors.py` | `DsnError`, `FecError`, `RecapError`, `ControlsError`, `WorkpaperError` : jamais de valeur dans un message. |
@@ -115,12 +130,21 @@ saisi par l'auditeur pour chaque dossier.
   (47 pour le skill). La ligne et la colonne des charges patronales du
   récap (« Total des retenues », `Patronal`) sont une hypothèse.
 
+- 2026-12-03 (soir) — étape 1b cadrée (seuils ci-dessus) ; décision : sans
+  libellé d'écriture. `anomalies.py` : les huit anomalies du jeu (mois non
+  comptabilisé, mois en double, décembre sur l'exercice suivant, compte
+  hors périmètre, montant mal saisi, à-nouveau hors journal AN, DSN seule
+  modifiée, récap seul modifié), chacune testée contre la trace exacte
+  qu'elle laisse dans la feuille 1a. FEC toujours équilibré, aucun témoin
+  ajouté. Tests hors ligne verts (59 pour le skill). Liste des anomalies à
+  faire relire par un auditeur.
+
 ## À travailler
 
 - Premier essai de la feuille sur un vrai dossier (après accord de
   Florian) ; confirmer la ligne des charges patronales dans le récap et les
   comptes de paie des clients.
-- Étape 1b : outils en lecture seule (lire le rapprochement, le détail
+- Étape 1b (suite) : jeu de 20 cas (`.jsonl`, graine + anomalie, aucun fichier de données), point de comparaison par règles et son run ; outils en lecture seule (lire le rapprochement, le détail
   mensuel, les écritures d'un compte sur un mois — sans libellé —, signaler
   un point), test « aucun outil d'écriture », jeu de cas générés (types
   `rapprochement` et `retenue`), métriques éliminatoires
