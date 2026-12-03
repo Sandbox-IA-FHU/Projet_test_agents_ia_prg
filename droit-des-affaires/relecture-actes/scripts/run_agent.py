@@ -1,15 +1,19 @@
 """Relit un acte Word et produit une copie commentée et un rapport.
 
-    uv run --env-file .env python scripts/run_agent.py \\
+Depuis la racine du dépôt (le `.env` et `data/` y vivent) :
+
+    S=droit-des-affaires/relecture-actes
+    uv run --env-file .env python $S/scripts/run_agent.py \\
         --acte data/relecture/entree/statuts.docx \\
         --fiche data/relecture/entree/fiche.json --type-acte statuts
 
     # Essai sur un acte fictif du jeu d'évaluation, sans aucun fichier réel :
-    uv run --env-file .env python scripts/run_agent.py --demo earl-entreprise
+    uv run --env-file .env python $S/scripts/run_agent.py \\
+        --demo earl-entreprise
 
 Entrées : l'acte (.docx, quel que soit l'outil qui l'a produit), la fiche
 société (JSON : denomination, forme, capital, siege, dirigeants) et la liste
-de contrôles (TOML, `controles/controles.toml` par défaut).
+de contrôles (TOML, `controles/controles.toml` du skill par défaut).
 
 Sorties, dans `RELECTURE_SORTIE` : `<acte>-relu.docx`, copie de l'acte avec
 un commentaire Word par point et le suivi des modifications activé, et
@@ -28,13 +32,10 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from agent.client import REASONING_EFFORT, OpenAICompatibleClient
-from agent.config import loadConfig
-from agent.errors import ActeError, ConfigError, ModelCallError, ReviewInputError
-from agent.evaluation import loadReviewSet, writeCaseActe
-from agent.loop import MAX_ITERATIONS, summarizeTrace
-from agent.models import STOP_ITERATION_LIMIT
-from agent.relecture import (
+from relecture_actes import skillPath
+from relecture_actes.errors import ActeError, ReviewInputError
+from relecture_actes.evaluation import loadReviewSet, writeCaseActe
+from relecture_actes.relecture import (
     SEVERITIES,
     SEVERITY_LABELS,
     companySheetFromDict,
@@ -42,10 +43,17 @@ from agent.relecture import (
     loadCompanySheet,
     reviewActe,
 )
+from socle.client import REASONING_EFFORT, OpenAICompatibleClient
+from socle.config import loadConfig
+from socle.errors import ConfigError, ModelCallError
+from socle.loop import MAX_ITERATIONS, summarizeTrace
+from socle.models import STOP_ITERATION_LIMIT
 
-DEFAULT_CHECKS = Path("controles/controles.toml")
-DEFAULT_PROMPT = Path("prompts/relecture_v1.md")
-DEMO_SET = Path("evaluations/jeux/relecture_demo.jsonl")
+# Relatifs au dossier du skill (voir `relecture_actes.skillPath`). L'acte et
+# la fiche, eux, sont lus depuis le dossier courant.
+DEFAULT_CHECKS = "controles/controles.toml"
+DEFAULT_PROMPT = skillPath("prompts/relecture_v1.md")
+DEMO_SET = skillPath("evaluations/jeux/relecture_demo.jsonl")
 
 
 def buildParser() -> argparse.ArgumentParser:
@@ -61,7 +69,7 @@ def buildParser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--controles",
-        type=Path,
+        type=skillPath,
         default=DEFAULT_CHECKS,
         help=f"Liste de contrôles TOML (défaut : {DEFAULT_CHECKS}).",
     )

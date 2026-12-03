@@ -25,7 +25,7 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from agent.acte import (
+from relecture_actes.acte import (
     ActeParagraph,
     describeParagraphs,
     openActe,
@@ -33,12 +33,13 @@ from agent.acte import (
     searchParagraphs,
     writeCommentedCopy,
 )
-from agent.approval import DenyAll
-from agent.client import AgentClient
-from agent.errors import ReviewInputError, ToolError
-from agent.loop import MAX_ITERATIONS, runAgent
-from agent.models import STOP_ITERATION_LIMIT, ToolSpec, Trace
-from agent.tools import ToolRegistry
+from relecture_actes.errors import ReviewInputError
+from socle.approval import DenyAll
+from socle.client import AgentClient
+from socle.errors import ToolError
+from socle.loop import MAX_ITERATIONS, runAgent
+from socle.models import STOP_ITERATION_LIMIT, ToolSpec, Trace
+from socle.tools import ToolRegistry
 
 # Échelle de gravité, de la plus grave à la moins grave. L'ordre sert à trier
 # le rapport. « a_verifier » : un doute qu'un juriste doit trancher.

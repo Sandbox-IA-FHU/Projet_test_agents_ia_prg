@@ -10,8 +10,11 @@
 #   docker compose run --rm agent-projet_test_agents_ia_prg pytest
 #   docker compose run --rm agent-projet_test_agents_ia_prg ruff check .
 #   docker compose run --rm agent-projet_test_agents_ia_prg ruff format --check .
-#   docker compose run --rm agent-projet_test_agents_ia_prg python scripts/run_agent.py --demo earl-entreprise
-#   docker compose run --rm agent-projet_test_agents_ia_prg python scripts/evaluate.py --limite 3
+#   docker compose run --rm agent-projet_test_agents_ia_prg python droit-des-affaires/relecture-actes/scripts/run_agent.py --demo earl-entreprise
+#   docker compose run --rm agent-projet_test_agents_ia_prg python droit-des-affaires/relecture-actes/scripts/evaluate.py --limite 3
+#
+# Un seul service pour tous les skills : l'image contient le socle et chaque
+# skill de l'espace de travail. On choisit le skill par le chemin du script.
 #
 # Pas de GPU, pas de port exposé : l'agent appelle le LLM par son API.
 

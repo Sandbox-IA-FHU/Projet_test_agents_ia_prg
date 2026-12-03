@@ -10,10 +10,9 @@ from pathlib import Path
 import docx
 import pytest
 
-from agent.acte import openActe, readParagraphs
-from agent.errors import ReviewInputError, ToolError
-from agent.loop import MAX_ITERATIONS, summarizeTrace
-from agent.relecture import (
+from relecture_actes.acte import openActe, readParagraphs
+from relecture_actes.errors import ReviewInputError
+from relecture_actes.relecture import (
     KIND_JUDGEMENT,
     ORIGIN_AGENT,
     Check,
@@ -26,11 +25,13 @@ from agent.relecture import (
     reviewActe,
     runMechanicalChecks,
 )
-from agent.tools import ToolRegistry
-from tests.conftest import LoopingClient, ScriptedClient, textTurn, toolTurn
+from socle.errors import ToolError
+from socle.loop import MAX_ITERATIONS, summarizeTrace
+from socle.testing import LoopingClient, ScriptedClient, textTurn, toolTurn
+from socle.tools import ToolRegistry
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-CHECKS_FILE = REPO_ROOT / "controles" / "controles.toml"
+SKILL_ROOT = Path(__file__).resolve().parents[1]
+CHECKS_FILE = SKILL_ROOT / "controles" / "controles.toml"
 
 SHEET = CompanySheet(
     denomination="EARL DU CHAMP FICTIF",

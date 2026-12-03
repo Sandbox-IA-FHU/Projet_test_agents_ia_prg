@@ -7,8 +7,8 @@ plausible, pas du code sûr.
 
 import pytest
 
-from agent.errors import NoteStoreError, ToolError
-from agent.toolbox import (
+from socle.errors import NoteStoreError, ToolError
+from socle.toolbox import (
     MAX_EXPONENT,
     MAX_EXPRESSION_LENGTH,
     NoteStore,

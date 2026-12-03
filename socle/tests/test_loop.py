@@ -5,11 +5,11 @@ annonce comme non négociables. S'ils tombent, ce n'est pas un test à réparer 
 c'est une régression de sécurité ou de charge du serveur.
 """
 
-from agent.approval import AllowAll, DenyAll
-from agent.loop import runAgent, summarizeTrace
-from agent.models import STOP_COMPLETED, STOP_ITERATION_LIMIT
-from agent.tools import ToolRegistry
-from tests.conftest import LoopingClient, ScriptedClient, textTurn, toolTurn
+from socle.approval import AllowAll, DenyAll
+from socle.loop import runAgent, summarizeTrace
+from socle.models import STOP_COMPLETED, STOP_ITERATION_LIMIT
+from socle.testing import LoopingClient, ScriptedClient, textTurn, toolTurn
+from socle.tools import ToolRegistry
 
 PROMPT = "Consignes de test."
 

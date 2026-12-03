@@ -2,8 +2,8 @@
 
 import pytest
 
-from agent.config import APPROVAL_DENY, loadConfig
-from agent.errors import ConfigError
+from socle.config import APPROVAL_DENY, loadConfig
+from socle.errors import ConfigError
 
 VARIABLES = (
     "LLM_BASE_URL",

@@ -4,8 +4,8 @@ Petit module, tests courts, mais c'est le seul endroit qui décide si une action
 irréversible a lieu.
 """
 
-from agent.approval import AllowAll, ConsoleApproval, DenyAll
-from agent.models import ToolCall
+from socle.approval import AllowAll, ConsoleApproval, DenyAll
+from socle.models import ToolCall
 
 CALL = ToolCall(callId="c1", toolName="deleteNote", arguments={"nom": "a"})
 

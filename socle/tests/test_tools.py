@@ -2,9 +2,9 @@
 
 import pytest
 
-from agent.errors import UnknownToolError
-from agent.models import ToolSpec
-from agent.tools import ToolRegistry
+from socle.errors import UnknownToolError
+from socle.models import ToolSpec
+from socle.tools import ToolRegistry
 
 SCHEMA = {"type": "object", "properties": {}, "required": []}
 

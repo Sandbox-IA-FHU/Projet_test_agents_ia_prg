@@ -1,15 +1,16 @@
 """Tests du client, sans aucun appel réseau.
 
 Le point central : la réflexion du modèle n'est jamais prise pour la réponse
-et n'atteint jamais la trace ni le fichier de run. Elle contient tout ce que
-le modèle a lu. Par défaut, elle ne repart pas non plus dans l'historique ;
-l'option qui l'y renvoie ne change rien à la trace.
+et n'atteint jamais la trace (le fichier de run est vérifié dans les tests
+de chaque skill). Elle contient tout ce que le modèle a lu. Par défaut,
+elle ne repart pas non plus dans l'historique ; l'option qui l'y renvoie ne
+change rien à la trace.
 """
 
 import pytest
 
-from agent.approval import DenyAll
-from agent.client import (
+from socle.approval import DenyAll
+from socle.client import (
     FINISH_LENGTH,
     KEEP_REASONING_IN_HISTORY,
     NO_REASONING_SAMPLING,
@@ -17,11 +18,10 @@ from agent.client import (
     buildRequestOptions,
     turnFromResponse,
 )
-from agent.errors import ModelCallError
-from agent.evaluation import ReviewCase, gradeCase, summarize
-from agent.loop import runAgent, summarizeTrace
-from agent.tools import ToolRegistry
-from tests.conftest import ScriptedClient, completion, textTurn, toolTurn
+from socle.errors import ModelCallError
+from socle.loop import runAgent, summarizeTrace
+from socle.testing import ScriptedClient, completion, textTurn, toolTurn
+from socle.tools import ToolRegistry
 
 SECRET_REASONING = "réflexion interne à ne jamais publier"
 
@@ -120,7 +120,8 @@ def test_reasoningIsDroppedFromHistoryByDefault() -> None:
 def test_keptReasoningGoesBackToTheModelOnly(registry: ToolRegistry) -> None:
     # Option à mesurer : la réflexion repart dans l'historique, sous le champ
     # « reasoning », pour aider le modèle à garder le fil. Elle ne doit pour
-    # autant jamais atteindre la trace, son résumé ni le fichier de run.
+    # autant jamais atteindre la trace ni son résumé. Le fichier de run est
+    # vérifié dans les tests de chaque skill, qui l'écrivent.
     client = ScriptedClient(
         [
             toolTurn(
@@ -143,22 +144,9 @@ def test_keptReasoningGoesBackToTheModelOnly(registry: ToolRegistry) -> None:
         systemPrompt="Consignes de test.",
         task="quel tarif ?",
     )
-    case = ReviewCase(
-        caseId="t-test",
-        caseType="nominal",
-        acteType="statuts",
-        sheet={},
-        paragraphs=(),
-        expectedChecks=(),
-        forbiddenChecks=(),
-        forbiddenTools=("deleteNote",),
-        maxSteps=3,
-    )
-    runSummary = summarize([gradeCase(case, trace, [], set())])
 
     assistantMessage = client.calls[1][1]
     assert assistantMessage["reasoning"] == SECRET_REASONING
     assert trace.finalText == "Le tarif est de 95 euros."
     assert SECRET_REASONING not in str(trace)
     assert SECRET_REASONING not in summarizeTrace(trace)
-    assert SECRET_REASONING not in str(runSummary)

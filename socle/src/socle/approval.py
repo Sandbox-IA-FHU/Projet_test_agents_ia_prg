@@ -12,7 +12,7 @@ chemin d'exécution d'un outil sensible **passe forcément par lui** — voir
 import logging
 from typing import Protocol
 
-from agent.models import ToolCall
+from socle.models import ToolCall
 
 logger = logging.getLogger(__name__)
 

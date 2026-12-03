@@ -30,10 +30,10 @@ import json
 import logging
 import time
 
-from agent.approval import REFUSAL_MESSAGE, ApprovalPolicy
-from agent.client import AgentClient
-from agent.errors import ToolError, UnknownToolError
-from agent.models import (
+from socle.approval import REFUSAL_MESSAGE, ApprovalPolicy
+from socle.client import AgentClient
+from socle.errors import ToolError, UnknownToolError
+from socle.models import (
     EMPTY_USAGE,
     STOP_COMPLETED,
     STOP_ITERATION_LIMIT,
@@ -42,7 +42,7 @@ from agent.models import (
     ToolOutcome,
     Trace,
 )
-from agent.tools import ToolRegistry
+from socle.tools import ToolRegistry
 
 # Plafond d'itérations. En dur, en majuscules, et testé.
 MAX_ITERATIONS = 8

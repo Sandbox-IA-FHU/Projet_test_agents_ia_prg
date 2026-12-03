@@ -35,7 +35,7 @@ from docx.text.paragraph import Paragraph
 from docx.text.run import Run
 from lxml.etree import _Element
 
-from agent.errors import ActeError
+from relecture_actes.errors import ActeError
 
 ACTE_SUFFIX = ".docx"
 COPY_SUFFIX = "-relu"

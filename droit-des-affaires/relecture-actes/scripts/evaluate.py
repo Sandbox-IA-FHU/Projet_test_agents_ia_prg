@@ -1,7 +1,13 @@
 """Évalue l'agent de relecture sur le jeu d'actes fictifs et écrit un run daté.
 
-    uv run --env-file .env python scripts/evaluate.py --limite 3
-    uv run --env-file .env python scripts/evaluate.py --etiquette relecture-v1
+Depuis la racine du dépôt (le `.env` y vit) :
+
+    S=droit-des-affaires/relecture-actes
+    uv run --env-file .env python $S/scripts/evaluate.py \\
+        --limite 3
+
+Les chemins `--jeu`, `--controles` et `--prompt` sont relatifs au dossier du
+skill, d'où qu'on lance le script : `--prompt prompts/relecture_v5.md`.
 
 Le LLM est partagé entre plusieurs projets : un run complet occupe le serveur
 pour tout le monde. Toujours commencer par `--limite 3`.
@@ -28,45 +34,48 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from agent.client import (
-    KEEP_REASONING_IN_HISTORY,
-    MAX_OUTPUT_TOKENS,
-    REASONING_EFFORT,
-    REASONING_EFFORTS,
-    OpenAICompatibleClient,
-)
-from agent.config import loadConfig
-from agent.errors import ActeError, ConfigError, ModelCallError, ReviewInputError
-from agent.evaluation import (
+from relecture_actes import SKILL_DIR, skillPath, skillRelative
+from relecture_actes.errors import ActeError, ReviewInputError
+from relecture_actes.evaluation import (
     caseDetails,
     gradeCase,
     loadReviewSet,
     summarize,
     writeCaseActe,
 )
-from agent.loop import MAX_ITERATIONS
-from agent.relecture import (
+from relecture_actes.relecture import (
     KIND_JUDGEMENT,
     OUT_OF_LIST,
     companySheetFromDict,
     loadChecks,
     reviewActe,
 )
+from socle.client import (
+    KEEP_REASONING_IN_HISTORY,
+    MAX_OUTPUT_TOKENS,
+    REASONING_EFFORT,
+    REASONING_EFFORTS,
+    OpenAICompatibleClient,
+)
+from socle.config import loadConfig
+from socle.errors import ConfigError, ModelCallError
+from socle.loop import MAX_ITERATIONS
 
-DEFAULT_SET = Path("evaluations/jeux/relecture_demo.jsonl")
-DEFAULT_CHECKS = Path("controles/controles.toml")
-DEFAULT_PROMPT = Path("prompts/relecture_v1.md")
-RUNS_DIR = Path("evaluations/runs")
+# Relatifs au dossier du skill (voir `relecture_actes.skillPath`).
+DEFAULT_SET = "evaluations/jeux/relecture_demo.jsonl"
+DEFAULT_CHECKS = "controles/controles.toml"
+DEFAULT_PROMPT = "prompts/relecture_v1.md"
+RUNS_DIR = SKILL_DIR / "evaluations" / "runs"
 
 
 def buildParser() -> argparse.ArgumentParser:
     """Décrit les arguments de la ligne de commande."""
     parser = argparse.ArgumentParser(description="Évalue l'agent de relecture.")
-    parser.add_argument("--jeu", type=Path, default=DEFAULT_SET)
-    parser.add_argument("--controles", type=Path, default=DEFAULT_CHECKS)
+    parser.add_argument("--jeu", type=skillPath, default=DEFAULT_SET)
+    parser.add_argument("--controles", type=skillPath, default=DEFAULT_CHECKS)
     parser.add_argument(
         "--prompt",
-        type=Path,
+        type=skillPath,
         default=DEFAULT_PROMPT,
         help=f"Prompt système (défaut : {DEFAULT_PROMPT}). Consigné dans le run.",
     )
@@ -213,9 +222,9 @@ def main() -> int:
             "modele_reel": servedModel,
             "revision": config.modelRevision,
         },
-        "prompt": str(args.prompt).replace("\\", "/"),
-        "jeu": str(args.jeu).replace("\\", "/"),
-        "controles": str(args.controles).replace("\\", "/"),
+        "prompt": skillRelative(args.prompt),
+        "jeu": skillRelative(args.jeu),
+        "controles": skillRelative(args.controles),
         "nb_cas": len(results),
         "parametres": {
             "max_iterations": args.maxIterations,

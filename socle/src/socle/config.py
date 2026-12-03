@@ -7,7 +7,7 @@ arrive en argument — c'est ce qui rend le reste testable sans serveur.
 import os
 from dataclasses import dataclass
 
-from agent.errors import ConfigError
+from socle.errors import ConfigError
 
 VALID_LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
 DEFAULT_LOG_LEVEL = "INFO"

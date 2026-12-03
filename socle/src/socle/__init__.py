@@ -1,4 +1,4 @@
-"""Agent à outils : boucle plafonnée, registre d'outils, validation humaine.
+"""Socle commun aux skills : boucle plafonnée, registre d'outils, validation.
 
-Point d'entrée : `agent.loop.runAgent`.
+Point d'entrée : `socle.loop.runAgent`.
 """

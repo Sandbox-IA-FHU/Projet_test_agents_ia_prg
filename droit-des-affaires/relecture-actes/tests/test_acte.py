@@ -13,7 +13,7 @@ import pytest
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls, qn
 
-from agent.acte import (
+from relecture_actes.acte import (
     COMMENT_AUTHOR,
     MAX_EXCERPT_LENGTH,
     describeParagraphs,
@@ -22,7 +22,7 @@ from agent.acte import (
     searchParagraphs,
     writeCommentedCopy,
 )
-from agent.errors import ActeError
+from relecture_actes.errors import ActeError
 
 
 def buildActe(path: Path, texts: list[str]) -> Path:

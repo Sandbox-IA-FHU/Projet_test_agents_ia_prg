@@ -22,8 +22,8 @@ from typing import Protocol
 import openai
 from openai.types.chat import ChatCompletion
 
-from agent.errors import ModelCallError
-from agent.models import ToolCall, Usage
+from socle.errors import ModelCallError
+from socle.models import ToolCall, Usage
 
 # Avec la réflexion, le serveur recommande au moins 4 000 jetons de sortie :
 # en dessous, la réponse peut être coupée pendant la réflexion, avec un

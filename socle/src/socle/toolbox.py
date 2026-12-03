@@ -23,8 +23,8 @@ import json
 import operator
 from pathlib import Path
 
-from agent.errors import NoteStoreError, ToolError
-from agent.models import ToolSpec
+from socle.errors import NoteStoreError, ToolError
+from socle.models import ToolSpec
 
 MAX_EXPRESSION_LENGTH = 200
 MAX_NOTE_EXCERPT = 2000

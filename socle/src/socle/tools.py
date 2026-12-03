@@ -6,8 +6,8 @@ endroits différents, ils divergent, et le modèle appelle un outil avec des
 arguments que le code ne comprend plus.
 """
 
-from agent.errors import UnknownToolError
-from agent.models import ToolSpec
+from socle.errors import UnknownToolError
+from socle.models import ToolSpec
 
 
 class ToolRegistry:

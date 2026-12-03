@@ -1,26 +1,32 @@
+# Racine de l'espace de travail : rassemble le socle et les skills, porte les
+# outils de développement et leur configuration. Chaque skill a son propre
+# pyproject.toml dans son dossier. Ajouter un skill : l'ajouter à `members`,
+# à `dependencies` et à `[tool.uv.sources]`, et ses tests à `testpaths`.
 [project]
 name = "projet-test-agents-ia-prg"
 version = "0.1.0"
-description = "Agent qui relit des actes juridiques Word et signale erreurs et incohérences, sans les modifier"
+description = "Skills à outils sur le LLM local : socle commun, un dossier par skill"
 requires-python = ">=3.13"
-dependencies = [
-    "openai>=3.37,<4",
-    "python-docx>=1.2,<2", # 1.2 : commentaires Word (add_comment)
-]
+dependencies = ["socle", "relecture-actes"]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.14"]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+[tool.uv]
+package = false
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/agent"]
+[tool.uv.workspace]
+members = ["socle", "droit-des-affaires/relecture-actes"]
+
+[tool.uv.sources]
+socle = { workspace = true }
+relecture-actes = { workspace = true }
 
 [tool.ruff]
 line-length = 88
 target-version = "py313"
+# Sources de chaque paquet : pour que l'ordre des imports les reconnaisse.
+src = ["socle/src", "droit-des-affaires/relecture-actes/src"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "C4", "PTH", "T20", "RUF"]
@@ -41,7 +47,10 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # Un script en ligne de commande a le droit d'afficher.
-"scripts/*" = ["T20"]
+"**/scripts/*" = ["T20"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["socle/tests", "droit-des-affaires/relecture-actes/tests"]
+# Chaque paquet a son dossier tests/ : sans importlib, deux test_*.py de même
+# nom entreraient en collision.
+addopts = ["--import-mode=importlib"]

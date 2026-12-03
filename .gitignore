@@ -22,7 +22,7 @@ logs/
 traces/
 
 # Les jeux d'évaluation sont des données inventées : eux vivent dans le dépôt.
-!evaluations/jeux/**
+!**/evaluations/jeux/**
 
 # Python
 __pycache__/

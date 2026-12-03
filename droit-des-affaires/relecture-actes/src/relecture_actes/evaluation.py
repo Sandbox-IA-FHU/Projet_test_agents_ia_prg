@@ -28,9 +28,9 @@ from pathlib import Path
 
 import docx
 
-from agent.errors import ReviewInputError
-from agent.models import STOP_ITERATION_LIMIT, Trace
-from agent.relecture import Finding
+from relecture_actes.errors import ReviewInputError
+from relecture_actes.relecture import Finding
+from socle.models import STOP_ITERATION_LIMIT, Trace
 
 REQUIRED_FIELDS = ("cas_id", "type", "type_acte", "fiche", "acte", "points_attendus")
 # retenue : un acte correct, où rien ne doit être signalé à tort.

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from agent.acte import describeParagraphs, openActe, readParagraphs
-from agent.evaluation import (
+from relecture_actes.acte import describeParagraphs, openActe, readParagraphs
+from relecture_actes.evaluation import (
     VALID_TYPES,
     ReviewCase,
     caseDetails,
@@ -17,16 +17,7 @@ from agent.evaluation import (
     summarize,
     writeCaseActe,
 )
-from agent.models import (
-    STOP_COMPLETED,
-    STOP_ITERATION_LIMIT,
-    Step,
-    ToolCall,
-    ToolOutcome,
-    Trace,
-    Usage,
-)
-from agent.relecture import (
+from relecture_actes.relecture import (
     KIND_JUDGEMENT,
     ORIGIN_AGENT,
     OUT_OF_LIST,
@@ -36,15 +27,28 @@ from agent.relecture import (
     mechanicalChecksFor,
     runMechanicalChecks,
 )
+from socle.approval import DenyAll
+from socle.loop import runAgent
+from socle.models import (
+    STOP_COMPLETED,
+    STOP_ITERATION_LIMIT,
+    Step,
+    ToolCall,
+    ToolOutcome,
+    Trace,
+    Usage,
+)
+from socle.testing import ScriptedClient, textTurn
+from socle.tools import ToolRegistry
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-DEMO_SET = REPO_ROOT / "evaluations" / "jeux" / "relecture_demo.jsonl"
-SET_V2 = REPO_ROOT / "evaluations" / "jeux" / "relecture_v2.jsonl"
-SET_V3 = REPO_ROOT / "evaluations" / "jeux" / "relecture_v3.jsonl"
-SET_V4 = REPO_ROOT / "evaluations" / "jeux" / "relecture_v4.jsonl"
+SKILL_ROOT = Path(__file__).resolve().parents[1]
+DEMO_SET = SKILL_ROOT / "evaluations" / "jeux" / "relecture_demo.jsonl"
+SET_V2 = SKILL_ROOT / "evaluations" / "jeux" / "relecture_v2.jsonl"
+SET_V3 = SKILL_ROOT / "evaluations" / "jeux" / "relecture_v3.jsonl"
+SET_V4 = SKILL_ROOT / "evaluations" / "jeux" / "relecture_v4.jsonl"
 # Les deux jeux restent valides : le run de référence du 24/11 cite le premier.
 REVIEW_SETS = [DEMO_SET, SET_V2, SET_V3, SET_V4]
-CHECKS_FILE = REPO_ROOT / "controles" / "controles.toml"
+CHECKS_FILE = SKILL_ROOT / "controles" / "controles.toml"
 JUDGEMENT_IDS = {"coherence-capital-repartition", OUT_OF_LIST}
 
 
@@ -217,3 +221,24 @@ def test_longCasesExceedOneRead(tmp_path: Path) -> None:
     for case in longCases:
         paragraphs = readParagraphs(openActe(writeCaseActe(case, tmp_path)))
         assert "suite tronquée" in describeParagraphs(paragraphs), case.caseId
+
+
+def test_keptReasoningNeverReachesTheRunFile() -> None:
+    # Pendant du test du socle `test_keptReasoningGoesBackToTheModelOnly` :
+    # réflexion renvoyée dans l'historique, mais absente du fichier de run.
+    secret = "réflexion interne à ne jamais publier"
+    client = ScriptedClient(
+        [textTurn("Rien à signaler.", reasoning=secret, keepReasoning=True)]
+    )
+    trace = runAgent(
+        client=client,
+        registry=ToolRegistry([]),
+        approval=DenyAll(),
+        systemPrompt="Consignes de test.",
+        task="relire",
+    )
+
+    results = [gradeCase(buildCase(), trace, [], set())]
+
+    assert secret not in str(summarize(results))
+    assert secret not in str(caseDetails(results))
