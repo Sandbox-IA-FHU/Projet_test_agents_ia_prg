@@ -3,7 +3,8 @@
 Lit les DSN mensuelles, le FEC et le récapitulatif annuel de paie, applique
 les contrôles de `controles/rapprochement.toml` et écrit un `.xlsx` :
 valeurs des trois sources, écarts, statut au regard du seuil, détail
-mensuel DSN / FEC.
+mensuel DSN / FEC, et un point par écart, dont la cause est proposée par
+les règles de `regles.py`.
 
     python audit/revue-paie/scripts/feuille_de_travail.py \\
         --dsn data/paie/*.edi --fec data/paie/FEC.txt \\
@@ -14,9 +15,14 @@ mensuel DSN / FEC.
     python audit/revue-paie/scripts/feuille_de_travail.py --demo \\
         --seuil 50 --sortie data/paie/feuille-demo.xlsx
 
+    # Le dossier fictif d'un cas du jeu d'évaluation, anomalie injectée :
+    python audit/revue-paie/scripts/feuille_de_travail.py \
+        --cas mois-en-double-juin --seuil 50 \
+        --sortie data/paie/anomalies/mois-en-double-juin.xlsx
+
 La feuille contient les chiffres du client : dans le dépôt, elle ne s'écrit
 que sous `data/`, ignoré par Git. Le terminal n'affiche que les contrôles et
-leur statut, aucun montant.
+leur statut, et la cause proposée pour chaque écart, aucun montant.
 """
 
 import argparse
@@ -35,13 +41,17 @@ from revue_paie.errors import (
     RecapError,
     WorkpaperError,
 )
+from revue_paie.evaluation import buildCase, loadCaseSet
 from revue_paie.feuille import Workpaper, writeWorkpaper
 from revue_paie.fictif import generateDossier
+from revue_paie.points import CAUSES
 from revue_paie.rapprochement import loadControls, monthlyDetail, readSources, reconcile
+from revue_paie.regles import explainByRules
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = SKILL_ROOT.parents[1]
 DEFAULT_CONTROLS = SKILL_ROOT / "controles" / "rapprochement.toml"
+CASE_SET = SKILL_ROOT / "evaluations" / "jeux" / "paie_v1.jsonl"
 
 
 def _threshold(raw: str) -> Decimal:
@@ -72,15 +82,28 @@ def main() -> None:
     parser.add_argument("--fec", type=Path)
     parser.add_argument("--recap", type=Path)
     parser.add_argument("--demo", action="store_true", help="dossier fictif généré")
+    parser.add_argument("--cas", help="dossier fictif d'un cas du jeu paie_v1")
     parser.add_argument("--seuil", type=_threshold, required=True, help="en euros")
     parser.add_argument("--sortie", type=Path, required=True, help="fichier .xlsx")
     parser.add_argument("--controles", type=Path, default=DEFAULT_CONTROLS)
     arguments = parser.parse_args()
     _checkOutput(arguments.sortie)
 
+    cases = {case.caseId: case for case in loadCaseSet(CASE_SET)}
+    if arguments.cas is not None and arguments.cas not in cases:
+        parser.error(f"cas inconnu ; cas du jeu : {', '.join(cases)}")
+
     with tempfile.TemporaryDirectory() as scratch:
-        if arguments.demo:
-            dossier = generateDossier(Path(scratch), seed=0)
+        dossierLabel = "réel"
+        if arguments.demo or arguments.cas:
+            if arguments.cas:
+                case = cases[arguments.cas]
+                dossier, anomaly = buildCase(case, Path(scratch))
+                injected = anomaly.kind if anomaly else "aucune"
+                dossierLabel = f"fictif, cas {case.caseId} (anomalie : {injected})"
+            else:
+                dossier = generateDossier(Path(scratch), seed=0)
+                dossierLabel = "fictif (--demo)"
             dsnPaths, fecPath, recapPath = (
                 list(dossier.dsnFiles),
                 dossier.fecFile,
@@ -89,16 +112,17 @@ def main() -> None:
         elif arguments.dsn and arguments.fec and arguments.recap:
             dsnPaths, fecPath, recapPath = arguments.dsn, arguments.fec, arguments.recap
         else:
-            parser.error("donner --dsn, --fec et --recap, ou --demo")
+            parser.error("donner --dsn, --fec et --recap, ou --demo, ou --cas")
 
         try:
             controls = loadControls(arguments.controles)
             sources = readSources(dsnPaths, fecPath, recapPath)
             reconciliation = reconcile(controls, sources, arguments.seuil)
+            points = explainByRules(controls, sources, reconciliation, arguments.seuil)
             parameters = {
                 "Produit le": datetime.now().strftime("%Y-%m-%d %H:%M"),
                 "Version du skill": version("revue-paie"),
-                "Dossier": "fictif (--demo)" if arguments.demo else "réel",
+                "Dossier": dossierLabel,
                 "Contrôles": arguments.controles.name,
                 "DSN lues": f"{len(dsnPaths)} fichier(s), mois "
                 + ", ".join(sources.dsnByMonth),
@@ -106,7 +130,8 @@ def main() -> None:
                 "Récapitulatif": recapPath.name,
                 "Journaux d'à-nouveaux écartés": ", ".join(controls.openingJournals),
                 "Avertissement": "Chiffres calculés par le code, sans modèle. "
-                "Contrôles d'exemple, à faire valider par un auditeur.",
+                "Causes des écarts proposées par des règles. Contrôles "
+                "d'exemple, à faire valider par un auditeur.",
             }
             path = writeWorkpaper(
                 arguments.sortie,
@@ -115,14 +140,17 @@ def main() -> None:
                     monthly=monthlyDetail(controls, sources),
                     parameters=parameters,
                     threshold=arguments.seuil,
+                    points=points,
                 ),
             )
         except (ControlsError, DsnError, FecError, RecapError, WorkpaperError) as error:
             sys.exit(f"Erreur : {error}")
 
     print(f"Feuille écrite : {path}")
+    causes = {point.controlId: CAUSES[point.cause] for point in points}
     for line in reconciliation:
-        print(f"  {line.control.controlId:<22} {line.status}")
+        cause = causes.get(line.control.controlId, "")
+        print(f"  {line.control.controlId:<22} {line.status:<14} {cause}".rstrip())
     counts = Counter(line.status for line in reconciliation)
     print("Statuts : " + ", ".join(f"{s} {n}" for s, n in counts.items()))
 

@@ -78,6 +78,7 @@ Depuis la racine du dépôt :
 docker compose run --rm agent-projet_test_agents_ia_prg pytest audit/revue-paie/tests
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/decrire_structure.py --dsn data/paie/*.edi --fec data/paie/FEC.txt --recap data/paie/recap.xlsx
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py --demo --seuil 50 --sortie data/paie/feuille-demo.xlsx
+docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py --cas mois-en-double-juin --seuil 50 --sortie data/paie/anomalies/mois-en-double-juin.xlsx
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/evaluate.py --methode regles --etiquette <nom>
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py \
     --dsn data/paie/*.edi --fec data/paie/FEC.txt --recap data/paie/recap.xlsx --seuil 50 --sortie data/paie/feuille.xlsx
@@ -96,7 +97,7 @@ saisi par l'auditeur pour chaque dossier.
 | `fec.py` | FEC → écritures sans auxiliaire ni libellé ; mouvements d'un compte par mois. |
 | `recap.py` | Récapitulatif `.xlsx` → lignes (code, libellé, rang, retrait, colonnes numériques). |
 | `rapprochement.py` | Contrôles (`controles/rapprochement.toml`), valeur de chaque source, écarts deux à deux, statut au regard du seuil, détail mensuel DSN / FEC. |
-| `feuille.py` | Feuille de travail `.xlsx` : Rapprochement, Détail mensuel, Points, Paramètres. Jamais d'écrasement. |
+| `feuille.py` | Feuille de travail `.xlsx` : Rapprochement, Détail mensuel, Points (causes proposées par `regles.py`), Paramètres. Jamais d'écrasement. |
 | `anomalies.py` | Anomalies injectées dans un dossier fictif (jeu de l'étape 1b) et leur vérité terrain `Anomaly` : type, mois, montant, écritures. Jamais montrée au modèle. |
 | `points.py` | Un point par écart : contrôle, cause (liste fermée, ou « à investiguer »), mois, écritures, commentaire. |
 | `regles.py` | Point de comparaison par règles, sans modèle : quelle source est seule, quel mois, quelle forme dans le FEC. |
@@ -150,13 +151,18 @@ saisi par l'auditeur pour chaque dossier.
   skill avant des cas que les règles ne connaissent pas. Tests de la
   notation : une cause fausse, un point manquant, un point en trop, une
   fuite font échouer le cas. Tests hors ligne verts (93 pour le skill).
+- 2026-12-03 (soir) — décision de l'utilisateur : l'onglet « Points »
+  est rempli par les règles (`regles.py`), sans modèle. Option `--cas` de
+  `feuille_de_travail.py` : la feuille d'un cas du jeu. Le terminal affiche
+  la cause proposée par contrôle, toujours aucun montant. Tests hors ligne
+  verts (96 pour le skill).
 
 ## À travailler
 
 - Premier essai de la feuille sur un vrai dossier (après accord de
   Florian) ; confirmer la ligne des charges patronales dans le récap et les
   comptes de paie des clients.
-- Étape 1b (suite) : cas que les règles ne connaissent pas (anomalies d'un auditeur, combinées, variantes), rejouer les règles dessus ; remplir l'onglet « Points » avec les règles ; puis, seulement si les règles échouent, outils en lecture seule (lire le rapprochement, le détail
+- Étape 1b (suite) : cas que les règles ne connaissent pas (anomalies d'un auditeur, combinées, variantes), rejouer les règles dessus ; puis, seulement si les règles échouent, outils en lecture seule (lire le rapprochement, le détail
   mensuel, les écritures d'un compte sur un mois — sans libellé —, signaler
   un point), test « aucun outil d'écriture », jeu de cas générés (types
   `rapprochement` et `retenue`), métriques éliminatoires

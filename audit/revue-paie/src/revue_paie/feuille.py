@@ -1,16 +1,16 @@
 """Écriture de la feuille de travail du cycle personnel (.xlsx).
 
 Quatre onglets : Rapprochement (une ligne par contrôle, les trois sources
-côte à côte), Détail mensuel (DSN contre FEC), Points (commentaires du
-skill, vide tant que l'agent n'existe pas), Paramètres (fichiers lus,
-seuil, date).
+côte à côte), Détail mensuel (DSN contre FEC), Points (un par écart : cause
+proposée par les règles de `regles.py`, ou « à investiguer »), Paramètres
+(fichiers lus, seuil, date).
 
 La feuille contient les chiffres de paie du client : elle s'écrit dans
 `data/`, jamais ailleurs dans le dépôt, et un fichier existant n'est jamais
 écrasé.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 
@@ -19,6 +19,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from revue_paie.errors import WorkpaperError
+from revue_paie.points import CAUSES, Point
 from revue_paie.rapprochement import (
     STATUS_GAP,
     STATUS_INCOMPLETE,
@@ -47,6 +48,7 @@ class Workpaper:
     monthly: list[MonthlyLine]
     parameters: dict[str, str]
     threshold: Decimal
+    points: list[Point] = field(default_factory=list)
 
 
 def writeWorkpaper(path: Path, workpaper: Workpaper) -> Path:
@@ -62,7 +64,7 @@ def writeWorkpaper(path: Path, workpaper: Workpaper) -> Path:
     workbook = openpyxl.Workbook()
     _reconciliationSheet(workbook.active, workpaper)
     _monthlySheet(workbook.create_sheet(SHEET_MONTHLY), workpaper.monthly)
-    _pointsSheet(workbook.create_sheet(SHEET_POINTS))
+    _pointsSheet(workbook.create_sheet(SHEET_POINTS), workpaper.points)
     _parametersSheet(workbook.create_sheet(SHEET_PARAMETERS), workpaper)
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -118,10 +120,30 @@ def _monthlySheet(sheet, monthly: list[MonthlyLine]) -> None:
     _widths(sheet, [22, 10, 18, 18, 18])
 
 
-def _pointsSheet(sheet) -> None:
-    _header(sheet, ["Contrôle", "Statut", "Explication", "Écritures citées"])
-    sheet.append(["", "", "Rempli par le skill à l'étape 1b.", ""])
-    _widths(sheet, [22, 16, 80, 40])
+POINTS_NOTICE = (
+    "Causes proposées par des règles, sans modèle, à partir du journal, de la "
+    "date, du compte et des montants du FEC. À vérifier par l'auditeur."
+)
+
+
+def _pointsSheet(sheet, points: list[Point]) -> None:
+    _header(sheet, ["Contrôle", "Cause proposée", "Mois", "Écritures citées", "Détail"])
+    for point in points:
+        sheet.append(
+            [
+                point.controlId,
+                CAUSES[point.cause],
+                point.month or "",
+                ", ".join(point.entries),
+                point.comment,
+            ]
+        )
+    if not points:
+        sheet.append(["", "Aucun écart supérieur au seuil.", "", "", ""])
+    sheet.append([])
+    sheet.append([POINTS_NOTICE])
+    sheet.cell(sheet.max_row, 1).font = Font(italic=True)
+    _widths(sheet, [22, 52, 10, 22, 70])
 
 
 def _parametersSheet(sheet, workpaper: Workpaper) -> None:

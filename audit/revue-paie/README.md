@@ -5,9 +5,10 @@ valeurs de la **DSN**, du **récapitulatif de paie et de charges sociales** et
 du **FEC** côte à côte, les écarts, et pour chaque écart significatif une
 explication trouvée dans les écritures ou un point à investiguer.
 
-> **Statut** : étape 1a — la feuille de travail est produite par le code,
-> sans modèle. Le skill qui commente les écarts (1b) est à venir. Voir
-> `CLAUDE.md`.
+> **Statut** : la feuille de travail est produite par le code, sans
+> modèle ; la cause de chaque écart est proposée par des règles
+> (`regles.py`). Un modèle n'interviendra que sur ce que les règles ne
+> savent pas expliquer. Voir `CLAUDE.md`.
 
 ## Produire la feuille de travail
 
@@ -19,9 +20,10 @@ docker compose run --rm agent-projet_test_agents_ia_prg \
 ```
 
 `--demo` à la place des trois sources produit la feuille d'un dossier
-fictif. Onglets : **Rapprochement** (récap / DSN / FEC, écarts, statut),
-**Détail mensuel** (DSN contre FEC), **Points** (rempli plus tard par le
-skill), **Paramètres**. Les contrôles sont dans `controles/rapprochement.toml`
+fictif ; `--cas <cas_id>`, celle d'un cas du jeu d'évaluation, anomalie
+injectée. Onglets : **Rapprochement** (récap / DSN / FEC, écarts, statut),
+**Détail mensuel** (DSN contre FEC), **Points** (un par écart : cause
+proposée par les règles, ou « à investiguer »), **Paramètres**. Les contrôles sont dans `controles/rapprochement.toml`
 (exemples à faire valider par un auditeur).
 
 ## Ce que le skill lit
