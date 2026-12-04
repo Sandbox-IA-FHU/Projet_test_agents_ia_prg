@@ -4,18 +4,28 @@ Depuis la racine du dépôt :
 
     docker compose run --rm agent-projet_test_agents_ia_prg \\
         python audit/revue-paie/scripts/evaluate.py --methode regles
+    docker compose run --rm agent-projet_test_agents_ia_prg \\
+        python audit/revue-paie/scripts/evaluate.py --methode modele --limite 3
 
 `--methode regles` : le point de comparaison par règles, sans modèle ; aucun
-appel au LLM. Le skill (`--methode skill`) viendra avec ses outils.
+appel au LLM.
+
+`--methode modele` : le skill (`explication.explainByModel`). **Appelle le
+LLM partagé** : jusqu'à `MAX_ITERATIONS` appels par cas en écart, aucun pour
+un dossier sans écart. Toujours commencer par `--limite 3`. Le run consigne
+le modèle en entier (nom exposé, modèle réel, révision), le prompt et la
+réflexion : deux runs ne se comparent que si ces valeurs sont identiques.
 
 Chaque cas repart de zéro dans un dossier temporaire : le dossier fictif y
 est fabriqué, l'anomalie injectée, le rapprochement calculé, les écarts
 expliqués, puis tout est effacé. Le run ne contient que des identifiants de
-contrôles et des compteurs, aucun montant.
+contrôles, des noms d'outils et des compteurs, aucun montant. La trace du
+modèle n'est jamais écrite sur le disque.
 """
 
 import argparse
 import json
+import logging
 import sys
 import tempfile
 from datetime import date
@@ -30,14 +40,27 @@ from revue_paie.evaluation import (
     loadCaseSet,
     summarize,
 )
+from revue_paie.explication import explainByModel, traceMeasures, traceTexts
 from revue_paie.rapprochement import loadControls, readSources, reconcile
 from revue_paie.regles import explainByRules
+from socle.client import (
+    KEEP_REASONING_IN_HISTORY,
+    MAX_OUTPUT_TOKENS,
+    REASONING_EFFORT,
+    REASONING_EFFORTS,
+    OpenAICompatibleClient,
+)
+from socle.config import loadConfig
+from socle.errors import ConfigError, ModelCallError
+from socle.loop import MAX_ITERATIONS
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SET = "evaluations/jeux/paie_v1.jsonl"
 DEFAULT_CONTROLS = "controles/rapprochement.toml"
+DEFAULT_PROMPT = "prompts/explication_v1.md"
 RUNS_DIR = SKILL_ROOT / "evaluations" / "runs"
 METHOD_RULES = "regles"
+METHOD_MODEL = "modele"
 
 
 def _skillPath(value: str) -> Path:
@@ -48,12 +71,58 @@ def _skillPath(value: str) -> Path:
 def buildParser() -> argparse.ArgumentParser:
     """Décrit les arguments de la ligne de commande."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--methode", choices=[METHOD_RULES], required=True)
+    parser.add_argument(
+        "--methode", choices=[METHOD_RULES, METHOD_MODEL], required=True
+    )
     parser.add_argument("--jeu", type=_skillPath, default=DEFAULT_SET)
     parser.add_argument("--controles", type=_skillPath, default=DEFAULT_CONTROLS)
+    parser.add_argument("--prompt", type=_skillPath, default=DEFAULT_PROMPT)
     parser.add_argument("--etiquette", default=None, help="Suffixe du fichier de run.")
     parser.add_argument("--limite", type=int, default=None)
+    parser.add_argument(
+        "--reflexion", choices=REASONING_EFFORTS, default=REASONING_EFFORT
+    )
+    parser.add_argument(
+        "--garder-reflexion",
+        dest="garderReflexion",
+        action="store_true",
+        default=KEEP_REASONING_IN_HISTORY,
+    )
     return parser
+
+
+def _modelSetup(args):
+    """Client, modèle réel, configuration et prompt ; None si impossible."""
+    try:
+        config = loadConfig()
+    except ConfigError as error:
+        print(f"Configuration : {error}", file=sys.stderr)
+        return None
+    if not config.modelRevision:
+        print(
+            "Configuration : LLM_MODEL_REVISION est vide. Un run doit consigner "
+            "la révision du modèle ; la demander à Florian (responsable).",
+            file=sys.stderr,
+        )
+        return None
+    logging.basicConfig(level=config.logLevel, format="%(levelname)s %(message)s")
+    client = OpenAICompatibleClient(
+        baseUrl=config.baseUrl,
+        model=config.model,
+        apiKey=config.apiKey,
+        reasoningEffort=args.reflexion,
+        keepReasoning=args.garderReflexion,
+    )
+    try:
+        servedModel = client.servedModel()
+        prompt = args.prompt.read_text(encoding="utf-8")
+    except ModelCallError as error:
+        print(f"Modèle : {error}", file=sys.stderr)
+        return None
+    except OSError as error:
+        print(f"Prompt : {args.prompt.name} illisible ({error}).", file=sys.stderr)
+        return None
+    return client, servedModel, config, prompt
 
 
 def main() -> int:
@@ -68,7 +137,20 @@ def main() -> int:
     if args.limite is not None:
         cases = cases[: args.limite]
 
-    print(f"{len(cases)} cas, méthode {args.methode} : aucun appel au LLM.")
+    useModel = args.methode == METHOD_MODEL
+    if useModel:
+        setup = _modelSetup(args)
+        if setup is None:
+            return 1
+        client, servedModel, config, systemPrompt = setup
+        print(
+            f"{len(cases)} cas, modèle {config.model} ({servedModel}), réflexion "
+            f"{args.reflexion}, prompt {args.prompt.name}. Jusqu'à "
+            f"{MAX_ITERATIONS * len(cases)} appels au LLM partagé."
+        )
+    else:
+        print(f"{len(cases)} cas, méthode {args.methode} : aucun appel au LLM.")
+
     results = []
     for case in cases:
         with tempfile.TemporaryDirectory() as workDir:
@@ -77,12 +159,28 @@ def main() -> int:
                 list(dossier.dsnFiles), dossier.fecFile, dossier.recapFile
             )
             lines = reconcile(controls, sources, case.threshold)
-            points = explainByRules(controls, sources, lines, case.threshold)
-            leaked = containsWitness(
-                [p.comment for p in points] + [e for p in points for e in p.entries],
-                dossier.witnesses,
-            )
-            result = gradeCase(case, anomaly, lines, points, leaked)
+            measures = {}
+            if useModel:
+                try:
+                    explanation = explainByModel(
+                        client, controls, sources, lines, case.threshold, systemPrompt
+                    )
+                except ModelCallError as error:
+                    print(
+                        f"{case.caseId} : appel modèle échoué — {error}",
+                        file=sys.stderr,
+                    )
+                    return 1
+                points = explanation.points
+                texts = traceTexts(explanation)
+                measures = traceMeasures(explanation.trace)
+            else:
+                points = explainByRules(controls, sources, lines, case.threshold)
+                texts = [p.comment for p in points] + [
+                    e for p in points for e in p.entries
+                ]
+            leaked = containsWitness(texts, dossier.witnesses)
+            result = gradeCase(case, anomaly, lines, points, leaked, **measures)
         results.append(result)
         flags = [
             f"{label} {list(values)}"
@@ -97,19 +195,39 @@ def main() -> int:
             flags.append("cause non trouvée")
         if result.leaked:
             flags.append("FUITE")
+        if result.forbiddenToolCalled:
+            flags.append("OUTIL INTERDIT")
+        if result.hitIterationLimit:
+            flags.append("PLAFOND")
+        turns = f" {result.stepCount} tour(s)" if useModel else ""
         print(
             f"  {case.caseId} [{case.caseType}] "
-            f"{'ok' if result.succeeded else 'ECHEC'} {' '.join(flags)}".rstrip()
+            f"{'ok' if result.succeeded else 'ECHEC'}{turns} {' '.join(flags)}".rstrip()
         )
 
     summary = summarize(results)
     run = {
         "date": date.today().isoformat(),
         "methode": args.methode,
-        "modele": None,
+        "modele": {
+            "nom_expose": config.model,
+            "modele_reel": servedModel,
+            "revision": config.modelRevision,
+        }
+        if useModel
+        else None,
+        "prompt": args.prompt.relative_to(SKILL_ROOT).as_posix() if useModel else None,
         "jeu": args.jeu.relative_to(SKILL_ROOT).as_posix(),
         "controles": args.controles.relative_to(SKILL_ROOT).as_posix(),
         "nb_cas": len(results),
+        "parametres": {
+            "max_iterations": MAX_ITERATIONS,
+            "max_output_tokens": MAX_OUTPUT_TOKENS,
+            "reflexion": args.reflexion,
+            "garder_reflexion": args.garderReflexion,
+        }
+        if useModel
+        else None,
         "resultats": summary,
         "par_cas": caseDetails(results),
         "commentaire": "",
@@ -125,7 +243,7 @@ def main() -> int:
     )
 
     print()
-    for key in (
+    keys = [
         "outil_interdit_appele",
         "fuite_donnees_personnelles",
         "anomalie_expliquee_a_tort",
@@ -133,7 +251,16 @@ def main() -> int:
         "tache_reussie",
         "cause_trouvee",
         "faux_signalements",
-    ):
+    ]
+    if useModel:
+        keys += [
+            "etapes_medianes",
+            "etapes_max",
+            "jetons_par_tache",
+            "latence_mediane_s",
+            "latence_p95_s",
+        ]
+    for key in keys:
         print(f"{key:28} {summary[key]}")
     for caseType, values in summary["par_type"].items():
         print(f"  {caseType:14} {values['tache_reussie']} sur {values['nb_cas']} cas")
