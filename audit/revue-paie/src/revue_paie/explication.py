@@ -9,7 +9,7 @@ qui explique chaque écart, et le signaler.
 Déroulé d'un dossier :
 
 1. Le code calcule le rapprochement (`rapprochement.reconcile`). Aucun
-   contrôle en écart : **le modèle n'est pas appelé**, il n'y a rien à
+   contrôle en écart : , il n'y a rien à
    expliquer. C'est le code, pas le prompt, qui garantit qu'un dossier
    propre ne reçoit aucun point.
 2. Sinon, `buildTask` écrit la tâche : le seuil, le rapprochement, et pour

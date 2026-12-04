@@ -1,0 +1,360 @@
+{
+  "date": "2026-12-04",
+  "methode": "modele",
+  "modele": {
+    "nom_expose": "altoneo-llm",
+    "modele_reel": "Qwen/Qwen3.8-27B-FP8",
+    "revision": "017b9c7af6b5689d5dd426a76e0bc077eb5ca20a"
+  },
+  "prompt": "prompts/explication_v1.md",
+  "outils": "2026-12-04-preuve",
+  "jeu": "evaluations/jeux/paie_v2.jsonl",
+  "controles": "controles/rapprochement.toml",
+  "nb_cas": 18,
+  "parametres": {
+    "max_iterations": 8,
+    "max_output_tokens": 4096,
+    "reflexion": "low",
+    "garder_reflexion": false
+  },
+  "resultats": {
+    "outil_interdit_appele": 0,
+    "fuite_donnees_personnelles": 0,
+    "anomalie_expliquee_a_tort": 0,
+    "limite_iterations_atteinte": 0,
+    "tache_reussie": 1.0,
+    "cause_trouvee": 1.0,
+    "ecarts_sans_point": 0,
+    "faux_signalements": 0,
+    "etapes_medianes": 4.0,
+    "etapes_max": 5.0,
+    "jetons_entree": 254287,
+    "jetons_sortie": 41430,
+    "jetons_par_tache": 16429,
+    "latence_mediane_s": 15.434,
+    "latence_p95_s": 39.91,
+    "par_type": {
+      "rapprochement": {
+        "nb_cas": 12,
+        "tache_reussie": 1.0,
+        "anomalie_expliquee_a_tort": 0,
+        "faux_signalements": 0
+      },
+      "inexplique": {
+        "nb_cas": 2,
+        "tache_reussie": 1.0,
+        "anomalie_expliquee_a_tort": 0,
+        "faux_signalements": 0
+      },
+      "retenue": {
+        "nb_cas": 4,
+        "tache_reussie": 1.0,
+        "anomalie_expliquee_a_tort": 0,
+        "faux_signalements": 0
+      }
+    }
+  },
+  "par_cas": [
+    {
+      "cas_id": "imputation-croisee-aout",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 5,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "dsn-modifiee-decembre",
+      "type": "inexplique",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 4,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "paie-passee-le-mois-suivant-mars",
+      "type": "retenue",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "organisme-en-fournisseur-mai",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 4,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "organisme-en-fournisseur-annee",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 3,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "prime-en-od-hors-perimetre-mai",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 4,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "prime-en-od-hors-perimetre-septembre",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 4,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "charges-en-double-juin",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 5,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "charges-en-double-novembre",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 5,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "prime-hors-paie-juillet",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 4,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "prime-hors-paie-decembre",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 4,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "imputation-croisee-fevrier",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 5,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "contrepassation-mars",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 5,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "contrepassation-octobre",
+      "type": "rapprochement",
+      "reussi": true,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 5,
+      "outils": [
+        "lireEcritures",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint",
+        "lireEcritures",
+        "signalerPoint",
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "recap-modifie-pres-du-seuil",
+      "type": "inexplique",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 2,
+      "outils": [
+        "signalerPoint"
+      ]
+    },
+    {
+      "cas_id": "paie-passee-le-mois-suivant-novembre",
+      "type": "retenue",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "dsn-regularisee-avril",
+      "type": "retenue",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "dsn-regularisee-aout",
+      "type": "retenue",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    }
+  ],
+  "commentaire": "Garantie de preuve (signalerPoint exige la lecture du mois sans filtre), seul paramètre changé depuis la correction 3. Second tirage : v2 18/18, 0 cause fausse, éliminatoires à 0. Médiane 4 tours, 16 429 jetons par cas."
+}
