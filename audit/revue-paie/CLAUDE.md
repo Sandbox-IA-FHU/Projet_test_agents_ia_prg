@@ -216,14 +216,31 @@ saisi par l'auditeur pour chaque dossier.
   il ne voit que les clés des causes, pas leurs libellés ; (3) lectures
   filtrées sur les comptes du contrôle : la contrepartie (OD au 648, 512
   de l'à-nouveau) n'est jamais vue, et une cause est affirmée sans preuve.
+- 2026-12-04 (fin d'après-midi) — trois corrections, une par cause, chacune
+  mesurée par un run v1 + v2 (prompt inchangé, version des outils consignée
+  dans le run) : (1) libellés des causes dans `signalerPoint` → v2 16/18,
+  v1 15/20 ; (2) `lireEcritures` filtré liste les comptes et journaux hors
+  filtre → v2 16/18, v1 18/20 ; (3) décision de l'utilisateur : FEC de
+  janvier N+1 « demandé au client » (`fictif.py`, dossiers de l'exercice
+  identiques à l'octet), décembre déplacé au 10 janvier → v2 15/18, v1
+  19/20, les deux décembres réussis. Causes fausses : 3 + 5 → 2 + 5 →
+  2 + 2 → 3 + 1. **Toujours rejeté** (éliminatoire). Échecs stables (4 runs
+  sur 4) : `organisme-en-fournisseur-mai`, `compte-hors-perimetre-novembre` :
+  lecture filtrée, avis « hors filtre » ignoré, « montant mal saisi »
+  affirmé par défaut. Primes en OD instables d'un run à l'autre (réussies
+  au rejeu). 0 outil interdit, 0 fuite, 0 plafond, médiane 3 tours.
+  Tests de tout le dépôt verts (268).
 
 ## À travailler
 
 - Premier essai de la feuille sur un vrai dossier (après accord de
   Florian) ; confirmer la ligne des charges patronales dans le récap et les
   comptes de paie des clients.
-- Étape 1b : essai `--limite 3` sur v2, puis runs de référence du modèle
-  sur v1 et v2, comparés aux seuils ci-dessus. Ensuite : erreurs fréquentes
+- Étape 1b : « montant mal saisi » sert de cause par défaut quand le
+  modèle n'a lu que les comptes du contrôle. Piste côté code :
+  `signalerPoint` refuse une cause autre que `a_investiguer` tant que le
+  mois n'a pas été lu sans filtre. Puis deux runs par configuration
+  (variance observée sur les primes en OD), comme pour la relecture. Ensuite : erreurs fréquentes
   citées par les auditeurs, anomalies combinées (la notation devra admettre
   plusieurs anomalies par cas).
 - PDF scanné, mis de côté le 2026-12-03. Options pour y revenir : récap en
