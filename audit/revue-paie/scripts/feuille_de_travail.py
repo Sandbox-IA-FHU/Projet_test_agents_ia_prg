@@ -51,7 +51,7 @@ from revue_paie.regles import explainByRules
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = SKILL_ROOT.parents[1]
 DEFAULT_CONTROLS = SKILL_ROOT / "controles" / "rapprochement.toml"
-CASE_SET = SKILL_ROOT / "evaluations" / "jeux" / "paie_v1.jsonl"
+CASE_SETS = sorted((SKILL_ROOT / "evaluations" / "jeux").glob("paie_v*.jsonl"))
 
 
 def _threshold(raw: str) -> Decimal:
@@ -82,14 +82,14 @@ def main() -> None:
     parser.add_argument("--fec", type=Path)
     parser.add_argument("--recap", type=Path)
     parser.add_argument("--demo", action="store_true", help="dossier fictif généré")
-    parser.add_argument("--cas", help="dossier fictif d'un cas du jeu paie_v1")
+    parser.add_argument("--cas", help="dossier fictif d'un cas des jeux paie_v*")
     parser.add_argument("--seuil", type=_threshold, required=True, help="en euros")
     parser.add_argument("--sortie", type=Path, required=True, help="fichier .xlsx")
     parser.add_argument("--controles", type=Path, default=DEFAULT_CONTROLS)
     arguments = parser.parse_args()
     _checkOutput(arguments.sortie)
 
-    cases = {case.caseId: case for case in loadCaseSet(CASE_SET)}
+    cases = {c.caseId: c for path in CASE_SETS for c in loadCaseSet(path)}
     if arguments.cas is not None and arguments.cas not in cases:
         parser.error(f"cas inconnu ; cas du jeu : {', '.join(cases)}")
 

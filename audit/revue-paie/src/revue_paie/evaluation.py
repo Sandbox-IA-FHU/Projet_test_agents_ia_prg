@@ -146,9 +146,13 @@ def buildCase(
         return dossier, None
     arguments = {}
     for name, value in case.parameters.items():
-        arguments[_PARAMETERS[name]] = (
-            Decimal(str(value)) if name == "montant" else int(value)
-        )
+        # `"mois": null` : anomalie sur toute l'année.
+        if value is None:
+            arguments[_PARAMETERS[name]] = None
+        elif name == "montant":
+            arguments[_PARAMETERS[name]] = Decimal(str(value))
+        else:
+            arguments[_PARAMETERS[name]] = int(value)
     return dossier, INJECTIONS[case.anomaly](dossier, **arguments)
 
 

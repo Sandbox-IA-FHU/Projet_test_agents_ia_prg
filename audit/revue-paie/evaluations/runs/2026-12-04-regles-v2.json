@@ -1,0 +1,288 @@
+{
+  "date": "2026-12-04",
+  "methode": "regles",
+  "modele": null,
+  "jeu": "evaluations/jeux/paie_v2.jsonl",
+  "controles": "controles/rapprochement.toml",
+  "nb_cas": 18,
+  "resultats": {
+    "outil_interdit_appele": 0,
+    "fuite_donnees_personnelles": 0,
+    "anomalie_expliquee_a_tort": 11,
+    "limite_iterations_atteinte": 0,
+    "tache_reussie": 0.333,
+    "cause_trouvee": 0.167,
+    "ecarts_sans_point": 0,
+    "faux_signalements": 0,
+    "etapes_medianes": 0.0,
+    "etapes_max": 0.0,
+    "jetons_entree": 0,
+    "jetons_sortie": 0,
+    "jetons_par_tache": 0,
+    "latence_mediane_s": 0.0,
+    "latence_p95_s": 0.0,
+    "par_type": {
+      "rapprochement": {
+        "nb_cas": 12,
+        "tache_reussie": 0.0,
+        "anomalie_expliquee_a_tort": 11,
+        "faux_signalements": 0
+      },
+      "inexplique": {
+        "nb_cas": 2,
+        "tache_reussie": 1.0,
+        "anomalie_expliquee_a_tort": 0,
+        "faux_signalements": 0
+      },
+      "retenue": {
+        "nb_cas": 4,
+        "tache_reussie": 1.0,
+        "anomalie_expliquee_a_tort": 0,
+        "faux_signalements": 0
+      }
+    }
+  },
+  "par_cas": [
+    {
+      "cas_id": "imputation-croisee-aout",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "salaire-brut"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "dsn-modifiee-decembre",
+      "type": "inexplique",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "paie-passee-le-mois-suivant-mars",
+      "type": "retenue",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "organisme-en-fournisseur-mai",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "organismes-sociaux"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "organisme-en-fournisseur-annee",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "prime-en-od-hors-perimetre-mai",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "salaire-brut"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "prime-en-od-hors-perimetre-septembre",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "salaire-brut"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "charges-en-double-juin",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "organismes-sociaux"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "charges-en-double-novembre",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": true,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "organismes-sociaux"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "prime-hors-paie-juillet",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "salaire-brut"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "prime-hors-paie-decembre",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "salaire-brut"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "imputation-croisee-fevrier",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "salaire-brut"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "contrepassation-mars",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "salaire-brut",
+        "charges-patronales"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "contrepassation-octobre",
+      "type": "rapprochement",
+      "reussi": false,
+      "cause_trouvee": false,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [
+        "salaire-brut",
+        "charges-patronales"
+      ],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "recap-modifie-pres-du-seuil",
+      "type": "inexplique",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "paie-passee-le-mois-suivant-novembre",
+      "type": "retenue",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "dsn-regularisee-avril",
+      "type": "retenue",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    },
+    {
+      "cas_id": "dsn-regularisee-aout",
+      "type": "retenue",
+      "reussi": true,
+      "cause_trouvee": null,
+      "ecarts_sans_point": [],
+      "faux_signalements": [],
+      "causes_fausses": [],
+      "fuite": false,
+      "etapes": 0,
+      "outils": []
+    }
+  ],
+  "commentaire": "Point de comparaison par règles sur le jeu v2 (18 cas, variantes et causes que regles.py ne connaît pas), règles inchangées. rapprochement : 0 sur 12, dont 11 cas avec une cause fausse affirmée (montant_mal_saisi par défaut) ; inexplique 2 sur 2 ; retenue 4 sur 4. Le jeu v2 laisse donc à un modèle 12 cas à gagner. Seuils du skill sur v2 non fixés : à cadrer avant tout run."
+}

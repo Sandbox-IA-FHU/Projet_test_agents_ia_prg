@@ -98,7 +98,7 @@ saisi par l'auditeur pour chaque dossier.
 | `recap.py` | Récapitulatif `.xlsx` → lignes (code, libellé, rang, retrait, colonnes numériques). |
 | `rapprochement.py` | Contrôles (`controles/rapprochement.toml`), valeur de chaque source, écarts deux à deux, statut au regard du seuil, détail mensuel DSN / FEC. |
 | `feuille.py` | Feuille de travail `.xlsx` : Rapprochement, Détail mensuel, Points (causes proposées par `regles.py`), Paramètres. Jamais d'écrasement. |
-| `anomalies.py` | Anomalies injectées dans un dossier fictif (jeu de l'étape 1b) et leur vérité terrain `Anomaly` : type, mois, montant, écritures. Jamais montrée au modèle. |
+| `anomalies.py` | Anomalies injectées dans un dossier fictif (jeux `paie_v1` et `paie_v2`) et leur vérité terrain `Anomaly` : cause, mois, montant, écritures. La clé du jeu nomme la variante, `Anomaly.kind` la cause. Jamais montrée au modèle. |
 | `points.py` | Un point par écart : contrôle, cause (liste fermée, ou « à investiguer »), mois, écritures, commentaire. |
 | `regles.py` | Point de comparaison par règles, sans modèle : quelle source est seule, quel mois, quelle forme dans le FEC. |
 | `evaluation.py` | Jeu (graine + anomalie + seuil), fabrication du cas, notation, agrégats du run. |
@@ -157,12 +157,28 @@ saisi par l'auditeur pour chaque dossier.
   la cause proposée par contrôle, toujours aucun montant. Tests hors ligne
   verts (96 pour le skill).
 
+- 2026-12-04 — jeu `paie_v2.jsonl` (18 cas : `rapprochement` 12,
+  `inexplique` 2, `retenue` 4) : huit anomalies nouvelles, dont trois
+  causes nouvelles dans `points.CAUSES` (rémunération hors paie, imputation
+  croisée 641 / 645, contrepassation non reprise) et trois variantes de
+  causes connues (401 au lieu de 437, OD au 648, charges en écriture à
+  part passées deux fois). Règles **inchangées** : 0 sur 12 en
+  `rapprochement`, 11 causes fausses (run `2026-12-04-regles-v2.json`) ;
+  `test_rulesDoNotKnowTheV2Anomalies` fige ce constat. Constat sur les
+  contrôles : une contrepassation n'apparaît pas dans « Net à payer »,
+  « PAS » ni « Organismes », lus au crédit seul (à voir avec l'auditeur).
+  `--cas` lit tous les jeux `paie_v*`. Tests de tout le dépôt verts (248).
+  Liste des anomalies et des causes à faire relire par un auditeur.
+
 ## À travailler
 
 - Premier essai de la feuille sur un vrai dossier (après accord de
   Florian) ; confirmer la ligne des charges patronales dans le récap et les
   comptes de paie des clients.
-- Étape 1b (suite) : cas que les règles ne connaissent pas (anomalies d'un auditeur, combinées, variantes), rejouer les règles dessus ; puis, seulement si les règles échouent, outils en lecture seule (lire le rapprochement, le détail
+- Étape 1b (suite) : cadrer les seuils du skill sur `paie_v2` ; compléter
+  avec les erreurs fréquentes citées par les auditeurs et des anomalies
+  combinées (la notation devra admettre plusieurs anomalies par cas) ; puis,
+  les règles échouant sur v2, outils en lecture seule (lire le rapprochement, le détail
   mensuel, les écritures d'un compte sur un mois — sans libellé —, signaler
   un point), test « aucun outil d'écriture », jeu de cas générés (types
   `rapprochement` et `retenue`), métriques éliminatoires

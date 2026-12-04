@@ -1,0 +1,18 @@
+{"cas_id": "imputation-croisee-aout", "type": "rapprochement", "graine": 29, "anomalie": "imputation_croisee", "parametres": {"mois": 8, "montant": "640.00"}, "seuil": "50"}
+{"cas_id": "dsn-modifiee-decembre", "type": "inexplique", "graine": 33, "anomalie": "dsn_modifiee", "parametres": {"mois": 12, "montant": "600.00"}, "seuil": "50"}
+{"cas_id": "paie-passee-le-mois-suivant-mars", "type": "retenue", "graine": 35, "anomalie": "paie_passee_le_mois_suivant", "parametres": {"mois": 3}, "seuil": "50"}
+{"cas_id": "organisme-en-fournisseur-mai", "type": "rapprochement", "graine": 21, "anomalie": "organisme_en_fournisseur", "parametres": {"mois": 5}, "seuil": "50"}
+{"cas_id": "organisme-en-fournisseur-annee", "type": "rapprochement", "graine": 22, "anomalie": "organisme_en_fournisseur", "parametres": {"mois": null}, "seuil": "50"}
+{"cas_id": "prime-en-od-hors-perimetre-mai", "type": "rapprochement", "graine": 23, "anomalie": "compte_hors_perimetre_en_od", "parametres": {"mois": 5, "montant": "620.00"}, "seuil": "50"}
+{"cas_id": "prime-en-od-hors-perimetre-septembre", "type": "rapprochement", "graine": 24, "anomalie": "compte_hors_perimetre_en_od", "parametres": {"mois": 9, "montant": "735.00"}, "seuil": "50"}
+{"cas_id": "charges-en-double-juin", "type": "rapprochement", "graine": 25, "anomalie": "mois_en_double_charges_a_part", "parametres": {"mois": 6}, "seuil": "50"}
+{"cas_id": "charges-en-double-novembre", "type": "rapprochement", "graine": 26, "anomalie": "mois_en_double_charges_a_part", "parametres": {"mois": 11}, "seuil": "50"}
+{"cas_id": "prime-hors-paie-juillet", "type": "rapprochement", "graine": 27, "anomalie": "remuneration_hors_paie", "parametres": {"mois": 7, "montant": "1500.00"}, "seuil": "50"}
+{"cas_id": "prime-hors-paie-decembre", "type": "rapprochement", "graine": 28, "anomalie": "remuneration_hors_paie", "parametres": {"mois": 12, "montant": "2500.00"}, "seuil": "50"}
+{"cas_id": "imputation-croisee-fevrier", "type": "rapprochement", "graine": 30, "anomalie": "imputation_croisee", "parametres": {"mois": 2, "montant": "1185.30"}, "seuil": "50"}
+{"cas_id": "contrepassation-mars", "type": "rapprochement", "graine": 31, "anomalie": "contrepassation_non_reprise", "parametres": {"mois": 3}, "seuil": "50"}
+{"cas_id": "contrepassation-octobre", "type": "rapprochement", "graine": 32, "anomalie": "contrepassation_non_reprise", "parametres": {"mois": 10}, "seuil": "50"}
+{"cas_id": "recap-modifie-pres-du-seuil", "type": "inexplique", "graine": 34, "anomalie": "recap_modifie", "parametres": {"montant": "55.00"}, "seuil": "50"}
+{"cas_id": "paie-passee-le-mois-suivant-novembre", "type": "retenue", "graine": 36, "anomalie": "paie_passee_le_mois_suivant", "parametres": {"mois": 11}, "seuil": "50"}
+{"cas_id": "dsn-regularisee-avril", "type": "retenue", "graine": 37, "anomalie": "dsn_regularisee", "parametres": {"mois": 4, "montant": "300.00"}, "seuil": "50"}
+{"cas_id": "dsn-regularisee-aout", "type": "retenue", "graine": 38, "anomalie": "dsn_regularisee", "parametres": {"mois": 8, "montant": "1450.00"}, "seuil": "50"}

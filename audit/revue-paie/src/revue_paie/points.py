@@ -12,12 +12,15 @@ produisent la même structure.
 from dataclasses import dataclass
 
 from revue_paie.anomalies import (
+    KIND_CROSS_POSTING,
     KIND_DUPLICATED_MONTH,
     KIND_MISKEYED_AMOUNT,
     KIND_MISSING_MONTH,
     KIND_NEXT_YEAR,
     KIND_OPENING_IN_OD,
     KIND_OUT_OF_SCOPE_ACCOUNT,
+    KIND_OUTSIDE_PAYROLL,
+    KIND_REVERSED,
 )
 
 CAUSE_TO_INVESTIGATE = "a_investiguer"
@@ -30,6 +33,10 @@ CAUSES = {
     KIND_OUT_OF_SCOPE_ACCOUNT: "Montant passé sur un compte hors du contrôle",
     KIND_MISKEYED_AMOUNT: "Montant d'écriture différent de la paie du mois",
     KIND_OPENING_IN_OD: "Solde d'ouverture passé hors du journal d'à-nouveaux",
+    # Ajoutées le 2026-12-04 (jeu `paie_v2`), à faire relire par un auditeur.
+    KIND_OUTSIDE_PAYROLL: "Rémunération comptabilisée hors paie, non déclarée",
+    KIND_CROSS_POSTING: "Montant imputé sur le compte d'un autre contrôle",
+    KIND_REVERSED: "Paie d'un mois contrepassée sans être repassée",
     CAUSE_TO_INVESTIGATE: "Non expliqué par le FEC : à investiguer",
 }
 

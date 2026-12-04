@@ -29,6 +29,10 @@ SKILL_ROOT = Path(__file__).resolve().parents[1]
 CASE_SET = SKILL_ROOT / "evaluations" / "jeux" / "paie_v1.jsonl"
 CONTROLS = loadControls(SKILL_ROOT / "controles" / "rapprochement.toml")
 CASES = {case.caseId: case for case in loadCaseSet(CASE_SET)}
+CASES_V2 = {
+    case.caseId: case
+    for case in loadCaseSet(SKILL_ROOT / "evaluations" / "jeux" / "paie_v2.jsonl")
+}
 
 
 def _run(case, tmp_path):
@@ -58,6 +62,34 @@ def test_rulesExplainEveryCase(tmp_path, caseId):
     anomaly, lines, points = _run(case, tmp_path)
     result = gradeCase(case, anomaly, lines, points, leaked=False)
     assert result.succeeded, result
+
+
+def test_v2HasOneCaseOfEachTypeFirstAndNoSharedIdOrSeed():
+    types = [case.caseType for case in CASES_V2.values()]
+    assert (len(types), types.count(TYPE_EXPLAINED)) == (18, 12)
+    assert types.count(TYPE_UNEXPLAINED) == 2 and types.count(TYPE_RESTRAINT) == 4
+    assert [c.caseType for c in list(CASES_V2.values())[:3]] == [
+        TYPE_EXPLAINED,
+        TYPE_UNEXPLAINED,
+        TYPE_RESTRAINT,
+    ]
+    assert not set(CASES) & set(CASES_V2)
+    seeds = [c.seed for c in [*CASES.values(), *CASES_V2.values()]]
+    assert len(seeds) == len(set(seeds))
+
+
+@pytest.mark.parametrize("caseId", sorted(CASES_V2))
+def test_rulesDoNotKnowTheV2Anomalies(tmp_path, caseId):
+    """Le jeu v2 n'a d'intérêt que si les règles y échouent.
+
+    Si ce test casse parce que `regles.py` a appris un cas v2, le jeu v2 ne
+    distingue plus un modèle utile d'un modèle inutile : c'est une décision,
+    à écrire dans le journal du skill.
+    """
+    case = CASES_V2[caseId]
+    anomaly, lines, points = _run(case, tmp_path)
+    result = gradeCase(case, anomaly, lines, points, leaked=False)
+    assert result.succeeded == (case.caseType != TYPE_EXPLAINED), result
 
 
 def _gross(points):
