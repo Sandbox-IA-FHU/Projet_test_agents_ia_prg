@@ -8,10 +8,10 @@ qui explique chaque écart, et le signaler.
 
 Déroulé d'un dossier :
 
-1. Le code calcule le rapprochement (`rapprochement.reconcile`). Aucun
-   contrôle en écart : , il n'y a rien à
-   expliquer. C'est le code, pas le prompt, qui garantit qu'un dossier
-   propre ne reçoit aucun point.
+1. Le code calcule le rapprochement (`rapprochement.reconcile`). Le modèle
+   n'est appelé **que s'il y a au moins un contrôle en écart** : un dossier
+   propre n'a rien à expliquer, et c'est le code, pas le prompt, qui
+   garantit qu'il ne reçoit aucun point.
 2. Sinon, `buildTask` écrit la tâche : le seuil, le rapprochement, et pour
    chaque contrôle en écart sa série mensuelle (DSN, FEC, écart).
 3. La boucle du socle (`socle.loop.runAgent`) fait tourner le modèle. Il a
@@ -24,7 +24,9 @@ Déroulé d'un dossier :
    - `listerJournaux` : les journaux du FEC et leur nombre d'écritures ;
    - `signalerPoint` : enregistre l'explication d'un contrôle en écart, avec
      une cause prise dans la liste fermée (`points.CAUSES`). Il refuse un
-     contrôle sans écart : le code empêche le faux signalement.
+     contrôle sans écart (le code empêche le faux signalement), et toute
+     cause autre que « à investiguer » tant que le mois n'a pas été lu sans
+     filtre de comptes (le code exige une preuve).
 
 4. Les points enregistrés sont la sortie. Ils se notent exactement comme
    ceux des règles (`evaluation.gradeCase`).

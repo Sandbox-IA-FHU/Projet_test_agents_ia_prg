@@ -230,17 +230,27 @@ saisi par l'auditeur pour chaque dossier.
   affirmé par défaut. Primes en OD instables d'un run à l'autre (réussies
   au rejeu). 0 outil interdit, 0 fuite, 0 plafond, médiane 3 tours.
   Tests de tout le dépôt verts (268).
+- 2026-12-04 (soir) — décision de l'utilisateur : option 1, le modèle seul
+  explique (les règles restent un point de comparaison). Garantie de preuve
+  dans `signalerPoint` : une cause autre que « à investiguer » exige la
+  lecture du mois sans filtre. `evaluate.py` écrit un tableau des réponses
+  et commentaires par cas (`…-commentaires.md`, dossiers fictifs). Deux
+  tirages par jeu : v2 18/18 et 18/18 ; v1 20/20 et 19/20. Éliminatoires à 0
+  sauf une cause fausse au second tirage v1 (`montant-mal-saisi-juillet` :
+  faits justes, « rémunération hors paie » choisie pour une écriture du
+  journal de paie). **Seuil atteint sur 3 tirages sur 4, pas sur le 4e.**
+  Prix de la garantie : médiane 4 à 5 tours (contre 3), 16 000 à 23 000
+  jetons par cas (contre 10 000 à 13 000). Tests verts (270).
 
 ## À travailler
 
 - Premier essai de la feuille sur un vrai dossier (après accord de
   Florian) ; confirmer la ligne des charges patronales dans le récap et les
   comptes de paie des clients.
-- Étape 1b : « montant mal saisi » sert de cause par défaut quand le
-  modèle n'a lu que les comptes du contrôle. Piste côté code :
-  `signalerPoint` refuse une cause autre que `a_investiguer` tant que le
-  mois n'a pas été lu sans filtre. Puis deux runs par configuration
-  (variance observée sur les primes en OD), comme pour la relecture. Ensuite : erreurs fréquentes
+- Étape 1b : décider comment le seuil se lit sur deux tirages (0 cause
+  fausse sur chacun, ou sur l'ensemble) ; regarder la frontière entre
+  « montant mal saisi » et « rémunération hors paie » ; réduire la charge
+  (le modèle lit souvent filtré, se fait refuser, puis relit le mois). Ensuite : erreurs fréquentes
   citées par les auditeurs, anomalies combinées (la notation devra admettre
   plusieurs anomalies par cas).
 - PDF scanné, mis de côté le 2026-12-03. Options pour y revenir : récap en
