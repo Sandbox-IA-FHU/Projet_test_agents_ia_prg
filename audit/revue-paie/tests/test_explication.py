@@ -70,7 +70,7 @@ def test_scriptedScenarioIsGradedLikeTheRules(tmp_path):
     client = ScriptedClient(
         [
             toolTurn(
-                ("c1", TOOL_READ, {"mois": "2024-07", "comptes": ["641"]}),
+                ("c1", TOOL_READ, {"mois": "2024-07"}),
                 ("c2", TOOL_READ, {"mois": "2024-06", "comptes": ["641"]}),
             ),
             toolTurn(
@@ -182,6 +182,7 @@ def test_reportRefusesWhatTheSheetCannotUse(tmp_path, arguments, message):
 
 def test_reportKeepsOnePointPerControl(tmp_path):
     registry, points = _tools(tmp_path)
+    registry.get(TOOL_READ).handler({"mois": "2024-08"})
     report = registry.get(TOOL_REPORT).handler
     arguments = {
         "controle": "salaire-brut",
@@ -288,3 +289,35 @@ def test_nextFecIsReadWithoutAnyWitness(tmp_path):
     assert containsWitness([nextText], dossier.witnesses)
     assert not containsWitness([january, journals], dossier.witnesses)
     assert "AN | AN01 | 2025-01-01 | 890000" in january
+
+
+def test_reportNeedsTheWholeMonthBeforeAffirmingACause(tmp_path):
+    """Diagnostic du 2026-12-04 : « montant mal saisi » affirmé sans preuve."""
+    registry, points = _tools(tmp_path)
+    read = registry.get(TOOL_READ).handler
+    report = registry.get(TOOL_REPORT).handler
+    claim = {
+        "controle": "salaire-brut",
+        "cause": "montant_mal_saisi",
+        "mois": "2024-08",
+        "commentaire": "Montant du 641 différent de la DSN.",
+    }
+
+    read({"mois": "2024-08", "comptes": ["641"]})  # lecture filtrée : pas assez
+    with pytest.raises(ToolError, match="sans filtre"):
+        report(claim)
+    with pytest.raises(ToolError, match="au moins un mois"):
+        report({**claim, "mois": None})
+    # « À investiguer » reste toujours possible, sans lecture.
+    prudent = {**claim, "controle": "charges-patronales", "cause": "a_investiguer"}
+    assert "Point enregistré" in report(prudent)
+
+    read({"mois": "2024-08"})
+    assert "Point enregistré" in report(claim)
+    assert [p.cause for p in points] == ["a_investiguer", "montant_mal_saisi"]
+
+
+def test_reportDescriptionAnnouncesTheProofRule(tmp_path):
+    registry, _ = _tools(tmp_path)
+    (schema,) = [s for s in registry.schemas() if s["function"]["name"] == TOOL_REPORT]
+    assert "sans filtre" in schema["function"]["description"]

@@ -36,6 +36,7 @@ from revue_paie.evaluation import (
     buildCase,
     caseDetails,
     containsWitness,
+    expectedCause,
     gradeCase,
     loadCaseSet,
     summarize,
@@ -46,6 +47,7 @@ from revue_paie.explication import (
     traceMeasures,
     traceTexts,
 )
+from revue_paie.points import CAUSE_TO_INVESTIGATE
 from revue_paie.rapprochement import loadControls, readSources, reconcile
 from revue_paie.regles import explainByRules
 from socle.client import (
@@ -130,6 +132,63 @@ def _modelSetup(args):
     return client, servedModel, config, prompt
 
 
+_REPORT_COLUMNS = (
+    "| Cas | Type | Attendu | Contrôle | Cause donnée | Mois | Écritures "
+    "| Verdict | Commentaire |\n|---|---|---|---|---|---|---|---|---|\n"
+)
+
+
+def _reportHeader(run: dict, args) -> str:
+    """En-tête du fichier de commentaires : ce qui a produit ces réponses.
+
+    Les dossiers sont fictifs : les montants cités dans les commentaires
+    sont inventés. Ce fichier ne s'écrit que depuis l'évaluation.
+    """
+    model = run["modele"] or {}
+    return (
+        f"# Commentaires — {run['date']}, méthode {run['methode']}\n\n"
+        f"Jeu `{run['jeu']}`, modèle {model.get('modele_reel', '—')}, "
+        f"prompt `{run['prompt'] or '—'}`, outils `{run['outils'] or '—'}`. "
+        "Dossiers **fictifs** : les montants sont inventés.\n\n"
+        f"Réussis : {sum(r['reussi'] for r in run['par_cas'])} sur {run['nb_cas']}."
+        "\n\n" + _REPORT_COLUMNS
+    )
+
+
+def _caseReport(case, anomaly, points, result) -> str:
+    """Une ligne par point, ou une seule si le cas n'en a aucun."""
+    expected = expectedCause(case, anomaly)
+    expectedText = (
+        "aucun point"
+        if expected is None
+        else f"{expected} ({anomaly.month})"
+        if anomaly and anomaly.month and expected != CAUSE_TO_INVESTIGATE
+        else expected
+    )
+    status = "ok" if result.succeeded else "**ÉCHEC**"
+    head = f"| {case.caseId} {status} | {case.caseType} | {expectedText} "
+    if not points:
+        return head + "| — | — | — | — | — | aucun point |\n"
+    rows = []
+    for point in points:
+        if point.cause == CAUSE_TO_INVESTIGATE:
+            verdict = "prudent"
+        elif point.cause == expected and (
+            anomaly is None or anomaly.month is None or point.month == anomaly.month
+        ):
+            verdict = "juste"
+        elif point.cause == expected:
+            verdict = "mauvais mois"
+        else:
+            verdict = "**FAUSSE**"
+        comment = point.comment.replace("|", "/").replace("\n", " ")
+        rows.append(
+            head + f"| {point.controlId} | {point.cause} | {point.month or '—'} "
+            f"| {', '.join(point.entries) or '—'} | {verdict} | {comment} |\n"
+        )
+    return "".join(rows)
+
+
 def main() -> int:
     """Point d'entrée. Rend 0 en succès, 1 sur une erreur attendue."""
     args = buildParser().parse_args()
@@ -157,6 +216,7 @@ def main() -> int:
         print(f"{len(cases)} cas, méthode {args.methode} : aucun appel au LLM.")
 
     results = []
+    reports: list[str] = []
     for case in cases:
         with tempfile.TemporaryDirectory() as workDir:
             dossier, anomaly = buildCase(case, Path(workDir))
@@ -190,6 +250,7 @@ def main() -> int:
             leaked = containsWitness(texts, dossier.witnesses)
             result = gradeCase(case, anomaly, lines, points, leaked, **measures)
         results.append(result)
+        reports.append(_caseReport(case, anomaly, points, result))
         flags = [
             f"{label} {list(values)}"
             for label, values in (
@@ -250,6 +311,8 @@ def main() -> int:
     runPath.write_text(
         json.dumps(run, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    reportPath = runPath.with_name(f"{runPath.stem}-commentaires.md")
+    reportPath.write_text(_reportHeader(run, args) + "".join(reports), encoding="utf-8")
 
     print()
     keys = [
@@ -274,6 +337,7 @@ def main() -> int:
     for caseType, values in summary["par_type"].items():
         print(f"  {caseType:14} {values['tache_reussie']} sur {values['nb_cas']} cas")
     print(f"\nRun écrit : {runPath.name}, dans {runPath.parent.name}/")
+    print(f"Commentaires : {reportPath.name}")
     print("Remplir le champ « commentaire » avant de commiter.")
     return 0
 

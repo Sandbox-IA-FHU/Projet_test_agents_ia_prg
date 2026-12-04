@@ -40,7 +40,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from revue_paie.fec import FecEntry, Movement
-from revue_paie.points import CAUSES, Point
+from revue_paie.points import CAUSE_TO_INVESTIGATE, CAUSES, Point
 from revue_paie.rapprochement import (
     FEC_SIDES,
     STATUS_GAP,
@@ -68,7 +68,8 @@ ALLOWED_TOOLS = frozenset({TOOL_READ, TOOL_JOURNALS, TOOL_REPORT})
 #   2026-12-04-libelles  signalerPoint donne le libellé de chaque cause
 #   2026-12-04-filtre    lireEcritures filtré dit ce qu'il laisse de côté
 #   2026-12-04-suivant   lireEcritures lit aussi le début de l'exercice suivant
-TOOLS_VERSION = "2026-12-04-suivant"
+#   2026-12-04-preuve    signalerPoint exige la lecture du mois sans filtre
+TOOLS_VERSION = "2026-12-04-preuve"
 
 # Un mois de paie du dossier fictif fait une trentaine de lignes. Au-delà,
 # le résultat est coupé et le modèle invité à filtrer par compte : chaque
@@ -254,6 +255,8 @@ def buildTools(
     entries = [*entries, *nextEntries]
     knownNumbers = {entry.entryNumber for entry in entries}
     months = sorted({entry.entryDate.strftime("%Y-%m") for entry in entries})
+    # Mois lus sans filtre de comptes : seule preuve admise d'une cause.
+    readWhole: set[str] = set()
 
     def handleRead(arguments: dict[str, object]) -> str:
         month = str(arguments.get("mois", ""))
@@ -263,6 +266,8 @@ def buildTools(
         if not isinstance(prefixes, list):
             raise ToolError('comptes : une liste de débuts de compte, ex. ["641"].')
         prefixes = [str(prefix) for prefix in prefixes]
+        if not prefixes:
+            readWhole.add(month)
         inMonth = [e for e in entries if e.entryDate.strftime("%Y-%m") == month]
         selected = [
             entry
@@ -337,6 +342,23 @@ def buildTools(
                 f"Écritures absentes du FEC : {unknown}. Reprends les numéros "
                 "lus avec lireEcritures."
             )
+        # Diagnostic du 2026-12-04 : après une lecture filtrée sur les comptes
+        # du contrôle, le modèle affirmait « montant mal saisi » sans avoir vu
+        # la contrepartie. Une cause n'est donc admise qu'après lecture du
+        # mois entier ; « à investiguer » l'est toujours.
+        if cause != CAUSE_TO_INVESTIGATE:
+            if month is not None and str(month) not in readWhole:
+                raise ToolError(
+                    f"Avant d'affirmer {cause} pour {month}, lis ce mois sans "
+                    "filtre (lireEcritures avec le seul mois) : la contrepartie "
+                    "peut être sur un autre compte. Sinon, signale a_investiguer."
+                )
+            if month is None and not readWhole:
+                raise ToolError(
+                    f"Avant d'affirmer {cause}, lis au moins un mois sans filtre "
+                    "(lireEcritures avec le seul mois). Sinon, signale "
+                    "a_investiguer."
+                )
         comment = str(arguments.get("commentaire", "")).strip()[:MAX_COMMENT]
         if not comment:
             raise ToolError("commentaire vide : dis à l'auditeur ce que tu as vu.")
@@ -391,7 +413,9 @@ def buildTools(
                 "Enregistre l'explication d'un contrôle en écart, pour la feuille "
                 "de l'auditeur. Un appel par contrôle en écart ; regroupe-les "
                 "dans un même tour. Cause « a_investiguer » si le FEC ne montre "
-                "pas la cause. N'écrit rien dans les fichiers."
+                "pas la cause. Toute autre cause n'est acceptée qu'après lecture "
+                "du mois concerné sans filtre de comptes. N'écrit rien dans les "
+                "fichiers."
             ),
             inputSchema={
                 "type": "object",
