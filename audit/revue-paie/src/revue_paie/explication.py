@@ -66,7 +66,8 @@ ALLOWED_TOOLS = frozenset({TOOL_READ, TOOL_JOURNALS, TOOL_REPORT})
 # run : les modifier change ce que lit le modèle, comme un prompt.
 #   2026-12-04-v1        premiers runs
 #   2026-12-04-libelles  signalerPoint donne le libellé de chaque cause
-TOOLS_VERSION = "2026-12-04-libelles"
+#   2026-12-04-filtre    lireEcritures filtré dit ce qu'il laisse de côté
+TOOLS_VERSION = "2026-12-04-filtre"
 
 # Un mois de paie du dossier fictif fait une trentaine de lignes. Au-delà,
 # le résultat est coupé et le modèle invité à filtrer par compte : chaque
@@ -240,17 +241,23 @@ def buildTools(
         if not isinstance(prefixes, list):
             raise ToolError('comptes : une liste de débuts de compte, ex. ["641"].')
         prefixes = [str(prefix) for prefix in prefixes]
+        inMonth = [e for e in entries if e.entryDate.strftime("%Y-%m") == month]
         selected = [
             entry
-            for entry in entries
-            if entry.entryDate.strftime("%Y-%m") == month
-            and (not prefixes or any(entry.account.startswith(p) for p in prefixes))
+            for entry in inMonth
+            if not prefixes or any(entry.account.startswith(p) for p in prefixes)
         ]
+        # Diagnostic du 2026-12-04 : lecture filtrée sur les comptes du
+        # contrôle, le modèle ne voyait jamais la contrepartie (OD au 648,
+        # 512 d'un à-nouveau) et affirmait une cause. Le résultat dit donc
+        # ce que le filtre laisse de côté.
+        hidden = _hiddenByFilter(inMonth, selected) if prefixes else ""
         if not selected:
             return (
                 f"Aucune ligne en {month}"
                 + (f" sur les comptes {prefixes}" if prefixes else "")
                 + f". Mois présents dans le FEC : {months[0]} à {months[-1]}."
+                + hidden
                 if months
                 else "Le FEC est vide."
             )
@@ -266,7 +273,7 @@ def buildTools(
             rows.append(
                 f"… {len(selected) - MAX_LINES} lignes de plus : filtre par comptes."
             )
-        return "\n".join(rows)
+        return "\n".join(rows) + hidden
 
     def handleJournals(arguments: dict[str, object]) -> str:
         counts: dict[str, set[str]] = defaultdict(set)
@@ -396,6 +403,21 @@ def buildTools(
             isSensitive=False,
         ),
     ]
+
+
+def _hiddenByFilter(inMonth: list[FecEntry], selected: list[FecEntry]) -> str:
+    """Ce que le filtre par comptes cache ce mois-là : comptes et journaux."""
+    shown = {id(entry) for entry in selected}
+    others = [entry for entry in inMonth if id(entry) not in shown]
+    if not others:
+        return ""
+    accounts = sorted({entry.account for entry in others})
+    journals = sorted({entry.journal for entry in others})
+    return (
+        f"\nCe mois compte aussi {len(others)} ligne(s) hors filtre, comptes "
+        f"{', '.join(accounts)}, journaux {', '.join(journals)} : lis sans "
+        "filtre pour voir les contreparties."
+    )
 
 
 def _amount(value: Decimal) -> str:

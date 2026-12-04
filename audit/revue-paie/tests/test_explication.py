@@ -201,7 +201,7 @@ def test_readToolFiltersByAccountAndHelpsOnEmptyMonth(tmp_path):
     march = read({"mois": "2024-03", "comptes": ["641"]})
     april = read({"mois": "2024-04", "comptes": ["641"]})
     assert "Aucune ligne en 2024-03" in march and "2024-01 à" in march
-    assert april.count("641100") == 1 and "421000" not in april
+    assert april.count("641100") == 1 and "421000 |" not in april
     with pytest.raises(ToolError):
         read({"mois": "mars"})
 
@@ -241,3 +241,15 @@ def test_reportGivesTheModelTheMeaningOfEachCause(tmp_path):
     description = schema["function"]["parameters"]["properties"]["cause"]["description"]
     for key, label in CAUSES.items():
         assert f"{key} = {label}" in description
+
+
+def test_filteredReadSaysWhatItLeavesOut(tmp_path):
+    """Diagnostic du 2026-12-04 : la contrepartie en OD n'était jamais vue."""
+    registry, _ = _tools(tmp_path, anomalies.outOfScopeInSeparateEntry)
+    read = registry.get(TOOL_READ).handler
+
+    filtered = read({"mois": "2024-05", "comptes": ["641"]})
+    whole = read({"mois": "2024-05"})
+    assert "hors filtre" in filtered and "648000" in filtered and "OD" in filtered
+    assert "648000 |" not in filtered
+    assert "hors filtre" not in whole
