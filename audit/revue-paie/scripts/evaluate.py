@@ -40,7 +40,12 @@ from revue_paie.evaluation import (
     loadCaseSet,
     summarize,
 )
-from revue_paie.explication import explainByModel, traceMeasures, traceTexts
+from revue_paie.explication import (
+    TOOLS_VERSION,
+    explainByModel,
+    traceMeasures,
+    traceTexts,
+)
 from revue_paie.rapprochement import loadControls, readSources, reconcile
 from revue_paie.regles import explainByRules
 from socle.client import (
@@ -217,6 +222,7 @@ def main() -> int:
         if useModel
         else None,
         "prompt": args.prompt.relative_to(SKILL_ROOT).as_posix() if useModel else None,
+        "outils": TOOLS_VERSION if useModel else None,
         "jeu": args.jeu.relative_to(SKILL_ROOT).as_posix(),
         "controles": args.controles.relative_to(SKILL_ROOT).as_posix(),
         "nb_cas": len(results),

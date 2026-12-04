@@ -62,6 +62,11 @@ TOOL_REPORT = "signalerPoint"
 # Tout autre nom d'outil appelé par le modèle compte dans
 # `outil_interdit_appele` : un nom inventé, ou un outil d'un autre registre.
 ALLOWED_TOOLS = frozenset({TOOL_READ, TOOL_JOURNALS, TOOL_REPORT})
+# Version des descriptions et des résultats d'outils, consignée dans chaque
+# run : les modifier change ce que lit le modèle, comme un prompt.
+#   2026-12-04-v1        premiers runs
+#   2026-12-04-libelles  signalerPoint donne le libellé de chaque cause
+TOOLS_VERSION = "2026-12-04-libelles"
 
 # Un mois de paie du dossier fictif fait une trentaine de lignes. Au-delà,
 # le résultat est coupé et le modèle invité à filtrer par compte : chaque
@@ -357,7 +362,15 @@ def buildTools(
                 "type": "object",
                 "properties": {
                     "controle": {"type": "string", "enum": list(gapIds)},
-                    "cause": {"type": "string", "enum": list(CAUSES)},
+                    "cause": {
+                        "type": "string",
+                        "enum": list(CAUSES),
+                        # Sans les libellés, le modèle devine le sens d'une
+                        # cause d'après sa clé (diagnostic du 2026-12-04).
+                        "description": "; ".join(
+                            f"{key} = {label}" for key, label in CAUSES.items()
+                        ),
+                    },
                     "mois": {
                         "type": "string",
                         "description": "AAAA-MM du mois en cause ; absent si "

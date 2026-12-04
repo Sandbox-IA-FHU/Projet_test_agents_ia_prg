@@ -230,3 +230,14 @@ def test_iterationLimitAndUnknownToolAreCounted(tmp_path):
 def test_promptNamesTheToolsItReliesOn():
     for name in (TOOL_READ, TOOL_REPORT):
         assert f"`{name}`" in PROMPT
+
+
+def test_reportGivesTheModelTheMeaningOfEachCause(tmp_path):
+    """Diagnostic du 2026-12-04 : avec les seules clés, le modèle devinait."""
+    from revue_paie.points import CAUSES
+
+    registry, _ = _tools(tmp_path)
+    (schema,) = [s for s in registry.schemas() if s["function"]["name"] == TOOL_REPORT]
+    description = schema["function"]["parameters"]["properties"]["cause"]["description"]
+    for key, label in CAUSES.items():
+        assert f"{key} = {label}" in description
