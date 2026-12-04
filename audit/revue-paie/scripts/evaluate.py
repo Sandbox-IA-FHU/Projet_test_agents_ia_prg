@@ -161,7 +161,10 @@ def main() -> int:
         with tempfile.TemporaryDirectory() as workDir:
             dossier, anomaly = buildCase(case, Path(workDir))
             sources = readSources(
-                list(dossier.dsnFiles), dossier.fecFile, dossier.recapFile
+                list(dossier.dsnFiles),
+                dossier.fecFile,
+                dossier.recapFile,
+                dossier.nextFecFile,
             )
             lines = reconcile(controls, sources, case.threshold)
             measures = {}

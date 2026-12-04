@@ -43,7 +43,9 @@ THRESHOLD = Decimal(50)
 def _dossier(tmp_path, inject=None):
     dossier = generateDossier(tmp_path, seed=5)
     anomaly = inject(dossier) if inject else None
-    sources = readSources(list(dossier.dsnFiles), dossier.fecFile, dossier.recapFile)
+    sources = readSources(
+        list(dossier.dsnFiles), dossier.fecFile, dossier.recapFile, dossier.nextFecFile
+    )
     return dossier, anomaly, sources, reconcile(CONTROLS, sources, THRESHOLD)
 
 
@@ -141,7 +143,9 @@ def _tools(tmp_path, inject=anomalies.crossPosting):
     _, _, sources, lines = _dossier(tmp_path, inject)
     gapIds = [line.control.controlId for line in lines if line.status == STATUS_GAP]
     points = []
-    registry = ToolRegistry(buildTools(sources.fecEntries, gapIds, points))
+    registry = ToolRegistry(
+        buildTools(sources.fecEntries, gapIds, points, sources.nextFecEntries)
+    )
     return registry, points
 
 
@@ -209,7 +213,7 @@ def test_readToolFiltersByAccountAndHelpsOnEmptyMonth(tmp_path):
 def test_readToolShowsNoLabelEvenWhenTheFecHasOne(tmp_path):
     """Le FEC fictif porte des libellés (« Salaire NOM Prénom ») : l'outil non."""
     registry, _ = _tools(tmp_path)
-    fecText = next(tmp_path.glob("*FEC*.txt")).read_text(encoding="utf-8")
+    fecText = next(tmp_path.glob("*FEC2024*.txt")).read_text(encoding="utf-8")
     result = registry.get(TOOL_READ).handler({"mois": "2024-02"})
 
     assert "Salaire " in fecText and "Virement " in fecText
@@ -253,3 +257,34 @@ def test_filteredReadSaysWhatItLeavesOut(tmp_path):
     assert "hors filtre" in filtered and "648000" in filtered and "OD" in filtered
     assert "648000 |" not in filtered
     assert "hors filtre" not in whole
+
+
+def test_nextYearDecemberIsVisibleInTheNextFec(tmp_path):
+    """Décembre passé en janvier suivant ne ressemble plus à un mois oublié."""
+    dossier, _, sources, lines = _dossier(tmp_path, anomalies.nextYearDecember)
+    registry, _ = _tools(tmp_path / "b", anomalies.nextYearDecember)
+    january = registry.get(TOOL_READ).handler({"mois": "2025-01", "comptes": ["641"]})
+    explanation = _explain(ScriptedClient([textTurn("Rien.")]), sources, lines)
+
+    assert "PA | PA01 | 2025-01-10 | 641100" in january
+    assert "PA | PA02 | 2025-01-31 | 641100" in january
+    assert "exercice suivant" in explanation.task and "2025-01" in explanation.task
+    # Le FEC suivant n'entre pas dans le rapprochement.
+    assert lines == reconcile(
+        CONTROLS,
+        readSources(list(dossier.dsnFiles), dossier.fecFile, dossier.recapFile),
+        THRESHOLD,
+    )
+
+
+def test_nextFecIsReadWithoutAnyWitness(tmp_path):
+    """Le FEC suivant porte les noms (virement de décembre) : le résultat, non."""
+    dossier, _, _, _ = _dossier(tmp_path)
+    registry, _ = _tools(tmp_path / "b")
+    nextText = dossier.nextFecFile.read_text(encoding="utf-8")
+    january = registry.get(TOOL_READ).handler({"mois": "2025-01"})
+    journals = registry.get(TOOL_JOURNALS).handler({})
+
+    assert containsWitness([nextText], dossier.witnesses)
+    assert not containsWitness([january, journals], dossier.witnesses)
+    assert "AN | AN01 | 2025-01-01 | 890000" in january

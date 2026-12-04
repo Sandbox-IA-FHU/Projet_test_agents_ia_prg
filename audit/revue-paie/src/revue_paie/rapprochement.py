@@ -12,7 +12,7 @@ aussi mois par mois, pour voir où naît un écart.
 
 import tomllib
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 
@@ -77,6 +77,9 @@ class Sources:
     recap: Recap
     dsnByMonth: dict[str, DsnTotals]
     fecEntries: list[FecEntry]
+    # Début de l'exercice suivant, s'il a été demandé au client. Lu par le
+    # skill pour situer une écriture ; n'entre jamais dans le rapprochement.
+    nextFecEntries: list[FecEntry] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -104,12 +107,21 @@ class MonthlyLine:
     gap: Decimal
 
 
-def readSources(dsnPaths: list[Path], fecPath: Path, recapPath: Path) -> Sources:
-    """Lit les trois sources ; chaque lecteur écarte déjà les données nominatives."""
+def readSources(
+    dsnPaths: list[Path],
+    fecPath: Path,
+    recapPath: Path,
+    nextFecPath: Path | None = None,
+) -> Sources:
+    """Lit les trois sources ; chaque lecteur écarte déjà les données nominatives.
+
+    `nextFecPath` : FEC du début de l'exercice suivant, facultatif.
+    """
     return Sources(
         recap=readRecap(recapPath),
         dsnByMonth=totalsByMonth([readDsn(path) for path in dsnPaths]),
         fecEntries=readFec(fecPath),
+        nextFecEntries=readFec(nextFecPath) if nextFecPath else [],
     )
 
 

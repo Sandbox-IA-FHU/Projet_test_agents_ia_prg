@@ -67,7 +67,8 @@ ALLOWED_TOOLS = frozenset({TOOL_READ, TOOL_JOURNALS, TOOL_REPORT})
 #   2026-12-04-v1        premiers runs
 #   2026-12-04-libelles  signalerPoint donne le libellé de chaque cause
 #   2026-12-04-filtre    lireEcritures filtré dit ce qu'il laisse de côté
-TOOLS_VERSION = "2026-12-04-filtre"
+#   2026-12-04-suivant   lireEcritures lit aussi le début de l'exercice suivant
+TOOLS_VERSION = "2026-12-04-suivant"
 
 # Un mois de paie du dossier fictif fait une trentaine de lignes. Au-delà,
 # le résultat est coupé et le modèle invité à filtrer par compte : chaque
@@ -105,7 +106,9 @@ def explainByModel(
 
     task = buildTask(controls, sources, lines, threshold)
     points: list[Point] = []
-    registry = ToolRegistry(buildTools(sources.fecEntries, gapIds, points))
+    registry = ToolRegistry(
+        buildTools(sources.fecEntries, gapIds, points, sources.nextFecEntries)
+    )
     trace = runAgent(
         client=client,
         registry=registry,
@@ -189,6 +192,18 @@ def buildTask(
             out.append(
                 f"| {month} | {_euros(dsn)} | {_euros(fecValue)} | {_euros(gap)} |"
             )
+    if sources.nextFecEntries:
+        nextMonths = sorted(
+            {entry.entryDate.strftime("%Y-%m") for entry in sources.nextFecEntries}
+        )
+        out += [
+            "",
+            "## Exercice suivant",
+            "",
+            f"Le client a fourni le FEC du début de l'exercice suivant "
+            f"({nextMonths[0]} à {nextMonths[-1]}), lisible avec lireEcritures. "
+            "Il n'entre pas dans le rapprochement.",
+        ]
     out += [
         "",
         "## À faire",
@@ -222,7 +237,10 @@ def _euros(value: Decimal | None) -> str:
 
 
 def buildTools(
-    entries: list[FecEntry], gapIds: list[str], points: list[Point]
+    entries: list[FecEntry],
+    gapIds: list[str],
+    points: list[Point],
+    nextEntries: list[FecEntry] = (),
 ) -> list[ToolSpec]:
     """Les trois outils du skill, autour d'un FEC déjà lu.
 
@@ -230,6 +248,10 @@ def buildTools(
     relit après la boucle. Aucun outil n'écrit ailleurs qu'en mémoire, aucun
     ne choisit un fichier : le FEC est fixé avant que le modèle ne démarre.
     """
+    exercise = entries
+    # Le début de l'exercice suivant se lit comme les autres mois : ses dates
+    # suffisent à le distinguer de l'exercice.
+    entries = [*entries, *nextEntries]
     knownNumbers = {entry.entryNumber for entry in entries}
     months = sorted({entry.entryDate.strftime("%Y-%m") for entry in entries})
 
@@ -276,13 +298,19 @@ def buildTools(
         return "\n".join(rows) + hidden
 
     def handleJournals(arguments: dict[str, object]) -> str:
-        counts: dict[str, set[str]] = defaultdict(set)
-        for entry in entries:
-            counts[entry.journal].add(entry.entryNumber)
-        return "\n".join(
-            f"{journal} : {len(numbers)} écriture(s)"
-            for journal, numbers in sorted(counts.items())
-        )
+        def describe(selection):
+            counts: dict[str, set[str]] = defaultdict(set)
+            for entry in selection:
+                counts[entry.journal].add(entry.entryNumber)
+            return "\n".join(
+                f"{journal} : {len(numbers)} écriture(s)"
+                for journal, numbers in sorted(counts.items())
+            )
+
+        text = describe(exercise)
+        if nextEntries:
+            text += "\nExercice suivant (début) :\n" + describe(nextEntries)
+        return text
 
     def handleReport(arguments: dict[str, object]) -> str:
         controlId = str(arguments.get("controle", ""))

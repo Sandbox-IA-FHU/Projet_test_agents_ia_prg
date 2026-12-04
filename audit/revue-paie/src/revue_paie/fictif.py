@@ -52,6 +52,8 @@ NET_ACCOUNT = "421000"
 BANK_ACCOUNT = "512000"
 PAYROLL_JOURNAL = "PA"
 BANK_JOURNAL = "BQ"
+OPENING_JOURNAL = "AN"
+OPENING_ACCOUNT = "890000"
 
 FEC_COLUMNS = (
     "JournalCode",
@@ -127,6 +129,7 @@ class FictiveDossier:
     dsnFiles: tuple[Path, ...]
     fecFile: Path
     recapFile: Path
+    nextFecFile: Path  # janvier de l'exercice suivant, « demandé au client »
     expected: dict[str, Decimal]  # totaux annuels, identiques dans les 3 sources
     witnesses: tuple[str, ...]  # NIR et noms : ne doivent sortir d'aucun lecteur
 
@@ -157,6 +160,17 @@ def generateDossier(
     fecFile = _writeFec(
         directory / f"000000000FEC{year}1231.txt", year, employees, slips
     )
+    # Générateur à part : les dossiers de l'exercice restent identiques à ce
+    # qu'ils étaient avant l'ajout du FEC suivant (runs comparables).
+    nextRng = random.Random(f"exercice-suivant-{seed}")
+    january = [e.baseSalary + _bonus(nextRng, 1) for e in employees]
+    nextFecFile = _writeNextFec(
+        directory / f"000000000FEC{year + 1}-janvier.txt",
+        year,
+        employees,
+        slips[12],
+        [_payslip(gross) for gross in january],
+    )
     allSlips = [slip for month in months for slip in slips[month]]
     recapFile = _writeRecap(
         directory / f"recap-paie-{year}.xlsx", year, employeeCount, allSlips
@@ -171,6 +185,7 @@ def generateDossier(
         dsnFiles=dsnFiles,
         fecFile=fecFile,
         recapFile=recapFile,
+        nextFecFile=nextFecFile,
         expected=_expectedTotals(allSlips, employeeCount * 12),
         witnesses=witnesses,
     )
@@ -289,124 +304,194 @@ def _fecAmount(amount: Decimal) -> str:
     return f"{amount:.2f}".replace(".", ",") if amount else ""
 
 
-def _writeFec(
-    path: Path, year: int, employees: list[Employee], slips: dict[int, list[Payslip]]
-) -> Path:
-    rows = []
+_JOURNAL_LABELS = {
+    PAYROLL_JOURNAL: "Paie",
+    BANK_JOURNAL: "Banque",
+    OPENING_JOURNAL: "A-nouveaux",
+}
 
-    def line(
-        journal, number, day, account, debit, credit, aux="", auxLabel="", label=""
-    ):
-        rows.append(
-            {
-                "JournalCode": journal,
-                "JournalLib": "Paie" if journal == PAYROLL_JOURNAL else "Banque",
-                "EcritureNum": number,
-                "EcritureDate": day,
-                "CompteNum": account,
-                "CompteLib": "",
-                "CompAuxNum": aux,
-                "CompAuxLib": auxLabel,
-                "PieceRef": number,
-                "PieceDate": day,
-                "EcritureLib": label,
-                "Debit": _fecAmount(debit),
-                "Credit": _fecAmount(credit),
-                "EcritureLet": "",
-                "DateLet": "",
-                "ValidDate": day,
-                "Montantdevise": "",
-                "Idevise": "",
-            }
-        )
 
+def _fecLine(
+    rows, journal, number, day, account, debit, credit, aux="", auxLabel="", label=""
+):
+    rows.append(
+        {
+            "JournalCode": journal,
+            "JournalLib": _JOURNAL_LABELS[journal],
+            "EcritureNum": number,
+            "EcritureDate": day,
+            "CompteNum": account,
+            "CompteLib": "",
+            "CompAuxNum": aux,
+            "CompAuxLib": auxLabel,
+            "PieceRef": number,
+            "PieceDate": day,
+            "EcritureLib": label,
+            "Debit": _fecAmount(debit),
+            "Credit": _fecAmount(credit),
+            "EcritureLet": "",
+            "DateLet": "",
+            "ValidDate": day,
+            "Montantdevise": "",
+            "Idevise": "",
+        }
+    )
+
+
+def _payrollRows(rows, year, month, employees, monthSlips, number) -> None:
+    """L'écriture de paie d'un mois, datée du dernier jour du mois."""
     zero = Decimal(0)
-    for month, monthSlips in slips.items():
-        day = f"{year}{month:02d}{calendar.monthrange(year, month)[1]:02d}"
-        number = f"{PAYROLL_JOURNAL}{month:02d}"
-        line(
+    day = f"{year}{month:02d}{calendar.monthrange(year, month)[1]:02d}"
+    _fecLine(
+        rows,
+        PAYROLL_JOURNAL,
+        number,
+        day,
+        GROSS_ACCOUNT,
+        _sum(s.gross for s in monthSlips),
+        zero,
+        label=f"Salaires {month:02d}/{year}",
+    )
+    for organism, account in EMPLOYER_ACCOUNTS.items():
+        _fecLine(
+            rows,
             PAYROLL_JOURNAL,
             number,
             day,
-            GROSS_ACCOUNT,
-            _sum(s.gross for s in monthSlips),
+            account,
+            _sum(s.employer[organism] for s in monthSlips),
             zero,
-            label=f"Salaires {month:02d}/{year}",
+            label=f"Charges {month:02d}/{year}",
         )
-        for organism, account in EMPLOYER_ACCOUNTS.items():
-            line(
-                PAYROLL_JOURNAL,
-                number,
-                day,
-                account,
-                _sum(s.employer[organism] for s in monthSlips),
-                zero,
-                label=f"Charges {month:02d}/{year}",
-            )
-        for organism, account in ORGANISM_ACCOUNTS.items():
-            line(
-                PAYROLL_JOURNAL,
-                number,
-                day,
-                account,
-                zero,
-                _organismTotal(monthSlips, organism),
-                label=f"Charges {month:02d}/{year}",
-            )
-        line(
+    for organism, account in ORGANISM_ACCOUNTS.items():
+        _fecLine(
+            rows,
             PAYROLL_JOURNAL,
             number,
             day,
-            WITHHOLDING_ACCOUNT,
+            account,
             zero,
-            _sum(s.withholding for s in monthSlips),
-            label=f"PAS {month:02d}/{year}",
+            _organismTotal(monthSlips, organism),
+            label=f"Charges {month:02d}/{year}",
         )
-        for employee, slip in zip(employees, monthSlips, strict=True):
-            fullName = f"{employee.lastName} {employee.firstName}"
-            line(
-                PAYROLL_JOURNAL,
-                number,
-                day,
-                NET_ACCOUNT,
-                zero,
-                slip.netPaid,
-                aux=f"421{employee.lastName}",
-                auxLabel=fullName,
-                label=f"Salaire {fullName}",
-            )
-        if month < 12:  # le virement de décembre tombe sur l'exercice suivant
-            payDay = f"{year}{month + 1:02d}05"
-            payNumber = f"{BANK_JOURNAL}{month:02d}"
-            for employee, slip in zip(employees, monthSlips, strict=True):
-                fullName = f"{employee.lastName} {employee.firstName}"
-                line(
-                    BANK_JOURNAL,
-                    payNumber,
-                    payDay,
-                    NET_ACCOUNT,
-                    slip.netPaid,
-                    zero,
-                    aux=f"421{employee.lastName}",
-                    auxLabel=fullName,
-                    label=f"Virement {fullName}",
-                )
-            line(
-                BANK_JOURNAL,
-                payNumber,
-                payDay,
-                BANK_ACCOUNT,
-                zero,
-                _sum(s.netPaid for s in monthSlips),
-                label=f"Virement salaires {month:02d}/{year}",
-            )
+    _fecLine(
+        rows,
+        PAYROLL_JOURNAL,
+        number,
+        day,
+        WITHHOLDING_ACCOUNT,
+        zero,
+        _sum(s.withholding for s in monthSlips),
+        label=f"PAS {month:02d}/{year}",
+    )
+    for employee, slip in zip(employees, monthSlips, strict=True):
+        fullName = f"{employee.lastName} {employee.firstName}"
+        _fecLine(
+            rows,
+            PAYROLL_JOURNAL,
+            number,
+            day,
+            NET_ACCOUNT,
+            zero,
+            slip.netPaid,
+            aux=f"421{employee.lastName}",
+            auxLabel=fullName,
+            label=f"Salaire {fullName}",
+        )
 
+
+def _paymentRows(rows, year, month, employees, monthSlips, payDay, payNumber) -> None:
+    """Le virement des nets d'un mois : un débit 421 par salarié, crédit 512."""
+    zero = Decimal(0)
+    for employee, slip in zip(employees, monthSlips, strict=True):
+        fullName = f"{employee.lastName} {employee.firstName}"
+        _fecLine(
+            rows,
+            BANK_JOURNAL,
+            payNumber,
+            payDay,
+            NET_ACCOUNT,
+            slip.netPaid,
+            zero,
+            aux=f"421{employee.lastName}",
+            auxLabel=fullName,
+            label=f"Virement {fullName}",
+        )
+    _fecLine(
+        rows,
+        BANK_JOURNAL,
+        payNumber,
+        payDay,
+        BANK_ACCOUNT,
+        zero,
+        _sum(s.netPaid for s in monthSlips),
+        label=f"Virement salaires {month:02d}/{year}",
+    )
+
+
+def _writeRows(path: Path, rows: list[dict[str, str]]) -> Path:
     text = "\t".join(FEC_COLUMNS) + "\n"
     text += "".join(
         "\t".join(row[column] for column in FEC_COLUMNS) + "\n" for row in rows
     )
     path.write_text(text, encoding="utf-8")
     return path
+
+
+def _writeFec(
+    path: Path, year: int, employees: list[Employee], slips: dict[int, list[Payslip]]
+) -> Path:
+    rows = []
+    for month, monthSlips in slips.items():
+        _payrollRows(
+            rows, year, month, employees, monthSlips, f"{PAYROLL_JOURNAL}{month:02d}"
+        )
+        if month < 12:  # le virement de décembre tombe sur l'exercice suivant
+            _paymentRows(
+                rows,
+                year,
+                month,
+                employees,
+                monthSlips,
+                f"{year}{month + 1:02d}05",
+                f"{BANK_JOURNAL}{month:02d}",
+            )
+    return _writeRows(path, rows)
+
+
+def _writeNextFec(
+    path: Path,
+    year: int,
+    employees: list[Employee],
+    december: list[Payslip],
+    january: list[Payslip],
+) -> Path:
+    """Le FEC de janvier de l'exercice suivant, tel que le client le fournirait.
+
+    À-nouveaux au 1er janvier (dettes de paie de décembre, contre le 890),
+    virement des nets de décembre le 5, paie de janvier le 31. C'est ce qui
+    permet de voir qu'une paie de décembre a été passée sur l'exercice
+    suivant, et non oubliée.
+    """
+    nextYear = year + 1
+    rows = []
+    opening = f"{OPENING_JOURNAL}01"
+    day = f"{nextYear}0101"
+    debts = {NET_ACCOUNT: _sum(s.netPaid for s in december)}
+    debts[WITHHOLDING_ACCOUNT] = _sum(s.withholding for s in december)
+    for organism, account in ORGANISM_ACCOUNTS.items():
+        debts[account] = _organismTotal(december, organism)
+    zero = Decimal(0)
+    _fecLine(
+        rows, OPENING_JOURNAL, opening, day, OPENING_ACCOUNT, _sum(debts.values()), zero
+    )
+    for account, amount in debts.items():
+        _fecLine(rows, OPENING_JOURNAL, opening, day, account, zero, amount)
+    _paymentRows(
+        rows, year, 12, employees, december, f"{nextYear}0105", f"{BANK_JOURNAL}01"
+    )
+    _payrollRows(rows, nextYear, 1, employees, january, f"{PAYROLL_JOURNAL}01")
+    return _writeRows(path, rows)
 
 
 def _writeRecap(

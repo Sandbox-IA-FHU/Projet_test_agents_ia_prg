@@ -78,10 +78,29 @@ def missingMonth(dossier: FictiveDossier, month: int = 3) -> Anomaly:
 
 
 def nextYearDecember(dossier: FictiveDossier) -> Anomaly:
-    """La paie de décembre est passée sur l'exercice suivant."""
+    """La paie de décembre est passée sur l'exercice suivant, le 10 janvier.
+
+    L'écriture quitte le FEC de l'exercice et entre dans celui de janvier
+    suivant, sous le premier numéro du journal de paie ; la paie de janvier
+    prend le numéro d'après. Sans le FEC suivant, rien ne distinguerait ce
+    cas d'un mois non comptabilisé (diagnostic du 2026-12-04).
+    """
     entry = _payrollEntry(12)
     amount = _entryDebit(dossier.fecFile, entry)
+    _, rows = _readRows(dossier.fecFile)
+    moved = [list(row) for row in rows if row[_COLUMN["EcritureNum"]] == entry]
     dropFecEntry(dossier.fecFile, entry)
+
+    header, nextRows = _readRows(dossier.nextFecFile)
+    first, second = _payrollEntry(1), _payrollEntry(2)
+    for row in nextRows:
+        if row[_COLUMN["EcritureNum"]] == first:
+            row[_COLUMN["EcritureNum"]] = row[_COLUMN["PieceRef"]] = second
+    day = f"{dossier.year + 1}0110"
+    for row in moved:
+        row[_COLUMN["EcritureNum"]] = row[_COLUMN["PieceRef"]] = first
+        row[_COLUMN["EcritureDate"]] = row[_COLUMN["ValidDate"]] = day
+    _writeRows(dossier.nextFecFile, header, nextRows + moved)
     return Anomaly(KIND_NEXT_YEAR, _month(dossier, 12), amount, (entry,))
 
 

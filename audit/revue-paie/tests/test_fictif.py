@@ -67,3 +67,23 @@ def test_fecEntriesAreBalanced(tmp_path):
         byEntry[entry.entryNumber] = byEntry.get(entry.entryNumber, 0) + cents
 
     assert all(balance == 0 for balance in byEntry.values())
+
+
+def test_nextFecIsBalancedAndOpensWithDecemberDebts(tmp_path):
+    from decimal import Decimal
+
+    from revue_paie.fec import readFec
+
+    dossier = generateDossier(tmp_path, seed=3)
+    entries = readFec(dossier.nextFecFile)
+    balances: dict[str, Decimal] = {}
+    for entry in entries:
+        balances[entry.entryNumber] = (
+            balances.get(entry.entryNumber, Decimal(0)) + entry.debit - entry.credit
+        )
+    assert set(balances.values()) == {Decimal(0)}
+    assert {e.entryDate.strftime("%Y-%m") for e in entries} == {"2025-01"}
+    assert {e.journal for e in entries} == {"AN", "BQ", "PA"}
+    # Les à-nouveaux du 421 sont soldés par le virement de décembre.
+    net = [e for e in entries if e.account == "421000" and e.journal != "PA"]
+    assert sum(e.credit - e.debit for e in net) == 0
