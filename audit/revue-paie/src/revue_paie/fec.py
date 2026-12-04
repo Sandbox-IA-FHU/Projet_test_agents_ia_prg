@@ -1,4 +1,6 @@
-"""Lecture d'un fichier des écritures comptables (FEC, .txt).
+"""Lit le FEC : journal, numéro, date, compte, débit, crédit.
+Il ignore les libellés et les comptes auxiliaires,
+qui contiennent les noms des salariés.
 
 Format fixé par l'article A47 A-1 du LPF : une ligne d'en-tête, des champs
 séparés par une tabulation ou une barre verticale, des dates AAAAMMJJ, des

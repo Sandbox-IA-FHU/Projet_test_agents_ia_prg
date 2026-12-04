@@ -1,4 +1,5 @@
 """Lecture d'un fichier texte dont l'encodage n'est pas garanti.
+Devine l'encodage d'un fichier.
 
 Une DSN ou un FEC vient du logiciel du client : UTF-8 (avec ou sans BOM) ou
 Latin-1 selon l'éditeur. On essaie UTF-8, puis Latin-1, qui décode tout

@@ -1,5 +1,7 @@
 """Configuration du projet.
 
+Seul endroit qui lit les variables d'environnement (.env)
+
 Seul module du dépôt qui lit `os.environ`. Partout ailleurs, la configuration
 arrive en argument — c'est ce qui rend le reste testable sans serveur.
 """

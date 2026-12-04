@@ -1,5 +1,9 @@
 """Structures de données de la boucle d'agent.
 
+Les structures de données, sans logique. ToolSpec décrit un outil,
+ToolCall une demande d'outil du modèle, Step un tour de boucle.
+Trace est le déroulé complet, qu'on mesure.
+
 Aucune logique, aucun effet de bord. La `Trace` est la structure centrale :
 c'est elle qu'on relit pour comprendre ce que l'agent a fait, et elle qu'on
 mesure.

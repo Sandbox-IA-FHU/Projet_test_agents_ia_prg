@@ -1,5 +1,10 @@
 """Accès au LLM local, par son API compatible OpenAI.
 
+Seul fichier qui parle au serveur du LLM. Il envoie la conversation,
+reçoit la réponse et la traduit dans un format simple (ModelTurn) : le texte,
+les outils demandés et les jetons consommés. Il écarte aussi la « réflexion »
+du modèle, qui n'entre jamais dans la trace.
+
 Seul module qui connaît le SDK. La boucle ne manipule que le protocole
 `AgentClient` — c'est ce qui permet aux tests de rejouer des scénarios
 d'agent complets, avec plusieurs tours et des appels d'outils, sans réseau et

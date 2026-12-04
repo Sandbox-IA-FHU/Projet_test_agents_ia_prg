@@ -1,4 +1,6 @@
-"""Lecture d'une DSN mensuelle (.edi), réduite à des totaux dès la lecture.
+"""Lit une DSN .edi et n'en garde que les totaux du mois
+(brut, net, impôt prélevé à la source, cotisations, effectif).
+Le NIR et les noms sont jetés dès la lecture.
 
 Minimisation (RGPD) : le fichier est lu ligne à ligne et seules les rubriques
 de montant listées ici sont retenues. Les rubriques de l'individu (NIR, nom,
