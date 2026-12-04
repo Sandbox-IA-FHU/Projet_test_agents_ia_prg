@@ -204,6 +204,18 @@ saisi par l'auditeur pour chaque dossier.
   sensible, refus de `signalerPoint` qui disent quoi corriger, plafond et
   outil inconnu comptés. Tests de tout le dépôt verts (263). Socle
   inchangé. Aucun run du modèle.
+- 2026-12-04 (après-midi) — premiers runs du modèle (Qwen3.8-27B-FP8,
+  réflexion low, prompt v1) : v2 15/18 dont `rapprochement` 9/12 (règles
+  0/12) ; v1 14/20 (règles 20/20). `anomalie_expliquee_a_tort` 3 et 5 :
+  **seuil éliminatoire non atteint, runs rejetés**. 0 outil interdit,
+  0 fuite, 0 plafond, médiane 3 tours, ~10 000 jetons par cas. Diagnostic
+  par rejeu des cas en échec, trois causes : (1) décembre sur l'exercice
+  suivant indiscernable d'un mois non comptabilisé dans le FEC de
+  l'exercice (défaut du jeu et de la liste des causes) ; (2) le modèle
+  décrit justement le 648 et le 401 mais choisit « imputation croisée » :
+  il ne voit que les clés des causes, pas leurs libellés ; (3) lectures
+  filtrées sur les comptes du contrôle : la contrepartie (OD au 648, 512
+  de l'à-nouveau) n'est jamais vue, et une cause est affirmée sans preuve.
 
 ## À travailler
 
