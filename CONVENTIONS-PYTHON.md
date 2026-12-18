@@ -95,8 +95,10 @@ mesurable, on en discute pour toute l'organisation, pas dans son coin.
 
 ## 3. Structure et imports
 
-Disposition `src/` : le code du paquet vit dans `src/<paquet>/`, les tests dans
-`tests/`, les points d'entrée en ligne de commande dans `scripts/`.
+Disposition `src/`, dans chaque paquet de l'espace de travail (`socle/` et
+chaque dossier de skill) : le code vit dans `src/<paquet>/`, les tests dans
+`tests/`, les points d'entrée en ligne de commande dans `scripts/`. Un skill
+importe `socle`, jamais un autre skill.
 
 - Imports **absolus** uniquement. Pas de `from .module import`, pas de
   `import *`, pas de manipulation de `sys.path`.
@@ -163,9 +165,10 @@ Les autres règles d'appel :
   permet de recalculer un coût si un projet passe un jour sur une API
   facturée, sans tout relancer.
 - **La réflexion d'un modèle n'est pas sa réponse.** Quand le serveur la
-  renvoie à part, le client l'écarte : elle ne repart pas dans l'historique,
-  n'apparaît dans aucun log ni aucune trace. Son niveau est un réglage
-  explicite, consigné dans le fichier de run.
+  renvoie à part, le client l'écarte : elle n'apparaît dans aucun log ni
+  aucune trace. Par défaut, elle ne repart pas dans l'historique ; la renvoyer
+  au modèle est un réglage explicite, mesuré. Son niveau et ce réglage sont
+  consignés dans le fichier de run.
 - Avec une API facturée, et seulement dans ce cas, les tarifs sont des
   constantes **datées en commentaire**, dans un seul module. Un tarif sans
   date est un tarif faux.
@@ -266,7 +269,8 @@ le diff est illisible en revue.
 - **Aucun appel réseau.** La CI le garantit en fournissant une adresse de
   LLM injoignable et une clé factice ; le code doit le rendre possible, en
   acceptant un client injecté plutôt qu'en le construisant lui-même.
-- Le faux client vit dans `tests/conftest.py` et renvoie des réponses fixes,
+- Le faux client vit dans `socle/src/socle/testing.py`, partagé par les
+  tests du socle et des skills, et renvoie des réponses fixes,
   au format de l'API réelle.
 - Ce qui se teste en priorité sur un projet IA : le découpage, le comptage des
   jetons, le plafond d'itérations, le comportement de refus, l'assemblage du

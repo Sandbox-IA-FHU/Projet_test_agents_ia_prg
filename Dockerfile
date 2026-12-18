@@ -18,9 +18,13 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
 
 WORKDIR /app
 
-# Dépendances d'abord : cette couche ne se reconstruit que si uv.lock change.
+# Dépendances d'abord : cette couche ne se reconstruit que si uv.lock ou un
+# pyproject.toml change. uv a besoin du pyproject.toml de chaque membre de
+# l'espace de travail : en ajoutant un skill, ajouter sa ligne ici.
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-install-project
+COPY socle/pyproject.toml socle/
+COPY droit-des-affaires/relecture-actes/pyproject.toml droit-des-affaires/relecture-actes/
+RUN uv sync --locked --no-install-workspace
 
 COPY . .
 RUN uv sync --locked
@@ -30,4 +34,4 @@ RUN uv sync --locked
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin agent
 USER agent
 
-CMD ["python", "scripts/run_agent.py", "--help"]
+CMD ["python", "droit-des-affaires/relecture-actes/scripts/run_agent.py", "--help"]

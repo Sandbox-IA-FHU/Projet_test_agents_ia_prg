@@ -25,7 +25,8 @@ Sur le diff complet, cherche et signale :
 - une clé d'API, même partielle, même expirée, même en commentaire ;
 - un extrait de donnée réelle, un chemin réseau, une adresse personnelle ;
 - un nom de client — on écrit « le client », « un groupe de distribution » ;
-- un fichier de données hors de `evaluations/jeux/` ;
+- un fichier de données hors d'un dossier `evaluations/jeux/` (d'un skill ou
+  du socle) ;
 - un notebook contenant des sorties de cellules ;
 - un fichier de plus de 5 Mo.
 
@@ -37,8 +38,9 @@ ne fait échouer que la vie réelle.
 - L'adresse et le nom du modèle viennent-ils de la configuration
   (`LLM_BASE_URL`, `LLM_MODEL`), jamais en dur ? Aucune adresse de serveur
   n'apparaît-elle dans le diff, même en exemple ?
-- La réflexion du modèle reste-t-elle hors de l'historique, des logs et des
-  traces ?
+- La réflexion du modèle reste-t-elle hors des logs, des traces et des
+  fichiers de run ? Hors de l'historique aussi, sauf `--garder-reflexion`
+  mesuré ?
 - Si `compose.yaml` a changé : `docker compose config -q` passe-t-il, le
   service reste-t-il préfixé par le projet, sans GPU ni port ?
 - Tout chiffre annoncé porte-t-il sa date et son nombre de cas ?

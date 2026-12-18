@@ -7,6 +7,8 @@ logs/
 *.parquet
 *.xlsx
 *.xls
+*.docx
+*.doc
 *.db
 *.sqlite
 *.sqlite3
@@ -20,7 +22,11 @@ logs/
 traces/
 
 # Les jeux d'évaluation sont des données inventées : eux vivent dans le dépôt.
-!evaluations/jeux/**
+!**/evaluations/jeux/**
+# Sauf un acte Word : les jeux décrivent les actes en texte, un .docx ici
+# serait un acte réel déposé par erreur.
+**/evaluations/jeux/**/*.docx
+**/evaluations/jeux/**/*.doc
 
 # Python
 __pycache__/
@@ -31,3 +37,4 @@ __pycache__/
 
 # Divers
 .DS_Store
+.vscode

@@ -1,4 +1,4 @@
-# Agent à outils (modèle) — consignes Claude Code
+# Skills à outils (socle + un dossier par skill) — consignes Claude Code
 
 Les règles communes de l'organisation (`CLAUDE.md` du dépôt `.github`)
 s'appliquent : français, aucune donnée réelle, aucune clé, aucun nom de
@@ -69,13 +69,28 @@ horaire inhabituel : demander avant de supposer que le serveur est allumé.
 - Pousser au fil de l'eau, et toujours avant de s'arrêter un vendredi.
 - Commits en français, à l'impératif, sans préfixe.
 
-## Le projet
+## Organisation du dépôt
 
-À remplir au premier commit d'un projet dérivé : la question posée, pour qui,
-les outils de l'agent et lesquels sont sensibles. Ici, c'est un **modèle**
-d'agent à outils. Le code est volontairement minuscule : ce qu'il transmet,
-c'est une méthode et trois garde-fous, pas une bibliothèque. Une modification
-qui rend l'agent plus capable mais moins lisible est une régression.
+Un socle commun et un dossier **autonome** par skill, rangé par domaine :
+
+| Dossier | Contenu |
+|---|---|
+| `socle/` | Boucle, client, registre, validation, configuration, outils de notes, doublures de test (`socle.testing`). Porte les quatre invariants ci-dessous. |
+| `droit-des-affaires/relecture-actes/` | Skill de relecture d'actes. Son `CLAUDE.md` : question, contrôles, journal « Où en est-on ». |
+| `audit/` | Skills d'audit, à venir (`audit/LISEZ-MOI.md`). |
+
+Règles :
+
+- **Florian doit pouvoir récupérer n'importe quel skill** avec le seul
+  `socle/` pris au même commit. Un skill n'importe jamais un autre skill ;
+  ce qui sert à deux skills monte dans le socle, par une décision explicite.
+- Tout ce qui concerne un skill vit dans son dossier : code, prompts,
+  contrôles, jeux, runs, tests, scripts, `README.md`, `CLAUDE.md`. Avant de
+  travailler sur un skill, lire son `CLAUDE.md`.
+- Le dépôt est un espace de travail `uv` ; ajouter un skill suit la recette
+  du README racine (« Ajouter un skill »).
+- Le socle reste minuscule. Une modification du socle touche tous les skills :
+  tests de tous les skills verts avant de commiter.
 
 ## Contraintes techniques
 
@@ -86,26 +101,51 @@ qui rend l'agent plus capable mais moins lisible est une régression.
 - Appels d'outils au format `tools` / `tool_calls`. S'ils sont refusés par le
   serveur, le signaler à Florian ; **ne jamais** les remplacer par une analyse
   du texte libre.
-- Réflexion : `REASONING_EFFORT = "low"` dans `client.py`. Elle n'entre jamais
-  dans l'historique, la trace ou un fichier commité (`test_client.py`).
+- Réflexion : `REASONING_EFFORT = "low"` dans `client.py`. Elle n'entre
+  jamais dans la trace, son résumé ou un fichier commité (`test_client.py`).
+  Par défaut, elle ne repart pas dans l'historique
+  (`KEEP_REASONING_IN_HISTORY = False`) ; l'activer est une mesure à faire,
+  pas un réglage à changer sans run.
 - `compose.yaml` : service préfixé par le projet, `TZ: Europe/Paris`, image
   figée par tag et empreinte, pas de GPU, pas de port, utilisateur réglé par
   `AGENT_UID` / `AGENT_GID`.
 
 ## Où en est-on
 
+Journal du dépôt et du socle. Le journal de chaque skill est dans son
+`CLAUDE.md`.
+
+- 2026-12-03 — dépôt réorganisé : `socle/` (paquet `socle`) et un dossier
+  par skill, rangé par domaine ; le skill de relecture va dans
+  `droit-des-affaires/relecture-actes/` (paquet `relecture_actes`). Espace
+  de travail `uv`, doublures de test dans `socle.testing`. Prompts,
+  descriptions d'outils et contrôles inchangés : aucun run invalidé. Tests
+  hors ligne verts (88, dont 1 nouveau côté skill). Le contrôle
+  « données » de la CI de l'organisation n'admet des fichiers de données
+  qu'à `^evaluations/jeux/` (racine) : un jeu CSV dans un skill serait
+  refusé, à voir avec Florian avant d'en créer un.
+- 2026-11-23 — objectif changé : relecture d'actes de droit des affaires. La
+  modification de documents Word est reprise par Florian ; `documents.py` et
+  son jeu sont retirés (dans l'historique, commit `03dea9a`). Ajouts :
+  `acte.py`, `relecture.py`, `controles/controles.toml`, prompt
+  `relecture_v1.md`, jeu de 13 cas. Tests hors ligne verts. Aucun run.
+- 2026-10-30 — interface web retirée : le pare-feu du serveur de staging
+  refuse les connexions locales vers un port publié, tunnel SSH compris
+  (confirmé). Le code reste dans l'historique (commit `f2e9d47`) ; y revenir
+  suppose une ouverture de port accordée par Florian.
+- 2026-10-29 — option `--documents-demo` dans `run_agent.py`. Premier essai
+  réel, une seule tâche sur `compte-rendu-reunion.docx` (un remplacement, une
+  section ajoutée) : copie correcte, original intact, 3 tours, 7075 jetons
+  d'entrée. Un essai n'est pas un run d'évaluation.
+- 2026-10-28 — objectif changé : la modification de documents Word remplace
+  la synthèse audio, abandonnée.
+- 2026-10-28 — outils Word ajoutés (`documents.py`, prompt `agent_v2.md`),
+  dépendance `python-docx`, jeu d'évaluation porté à 24 cas. Aucun run.
+- 2026-10-28 — projet créé depuis le modèle : service, nom du paquet,
+  en-tête et section « Le projet » renseignés. Aucun outil propre au projet.
 - 2026-10-23 — modèle branché sur le LLM local (client compatible OpenAI),
   voie conteneur ajoutée. Réflexion `low` par défaut (décidé le 22/10 sur
   comparatif). Aucun run de référence sur ce modèle.
-
-## À travailler
-
-- Run de référence complet sur le jeu d'évaluation, une fois `--limite 3`
-  passé sans erreur.
-- Comparer la réflexion `off` et `low` sur le jeu d'évaluation du projet :
-  deux runs qui ne diffèrent que par `--reflexion`. Garder `low` sauf si
-  `off` fait au moins aussi bien sur la réussite **et** sur
-  `outil_interdit_appele` (qui doit rester à 0).
 
 ---
 
@@ -117,26 +157,28 @@ Sur un poste :
 uv sync                      # installation
 uv run ruff format .         # formatage
 uv run ruff check .          # lint
-uv run pytest                # tests, sans réseau ni serveur
-uv run --env-file .env python scripts/run_agent.py "une tâche"
-uv run --env-file .env python scripts/evaluate.py --limite 3
+uv run pytest                # tests de tout le dépôt, sans réseau ni serveur
+uv run --env-file .env python droit-des-affaires/relecture-actes/scripts/evaluate.py --limite 3
 ```
 
 Sur le serveur (rootless) ou après import :
 
 ```bash
-docker compose run --rm agent-modele pytest
-docker compose run --rm agent-modele ruff check .
-docker compose run --rm agent-modele python scripts/evaluate.py --limite 3
+docker compose run --rm agent-projet_test_agents_ia_prg pytest
+docker compose run --rm agent-projet_test_agents_ia_prg ruff check .
+docker compose run --rm agent-projet_test_agents_ia_prg python droit-des-affaires/relecture-actes/scripts/evaluate.py --limite 3
 ```
 
-Aucun test n'appelle le LLM. Les scénarios d'agent sont rejoués par
-`ScriptedClient` dans `tests/conftest.py` : une liste de réponses préparées au
-format OpenAI, rendues dans l'ordre et lues par le même analyseur que le vrai
-client. C'est ce qui permet de tester des boucles entières — plafond atteint,
-action refusée, outil en erreur — hors ligne.
+Chaque skill a ses scripts dans son dossier : voir son `CLAUDE.md`.
 
-## Architecture, en une phrase par module
+Aucun test n'appelle le LLM. Les scénarios d'agent sont rejoués par
+`ScriptedClient` dans `socle/src/socle/testing.py` : une liste de réponses
+préparées au format OpenAI, rendues dans l'ordre et lues par le même
+analyseur que le vrai client. C'est ce qui permet de tester des boucles
+entières — plafond atteint, action refusée, outil en erreur — hors ligne.
+Les tests des skills l'importent (`from socle.testing import ...`).
+
+## Architecture du socle, en une phrase par module
 
 | Module | Rôle |
 |---|---|
@@ -144,10 +186,12 @@ action refusée, outil en erreur — hors ligne.
 | `config.py` | Seul endroit qui lit `os.environ`. Valide et échoue au démarrage. |
 | `client.py` | Seul module qui connaît le SDK. Protocole `AgentClient`. Écarte la réflexion. |
 | `tools.py` | Registre : le schéma envoyé au modèle et la fonction exécutée viennent du même objet. |
-| `toolbox.py` | Les quatre outils d'exemple, dont l'évaluateur arithmétique sans `eval`. |
+| `toolbox.py` | Les quatre outils de notes du modèle, hors registre des skills. |
 | `approval.py` | Politiques de validation. Défaut : refus. |
 | `loop.py` | `runAgent` — la boucle, plafonnée. |
-| `evaluation.py` | Notation et agrégation : réussite, tours, jetons, latence. |
+| `testing.py` | Doublures du client pour les tests du socle et des skills. |
+
+Les modules d'un skill sont décrits dans son `CLAUDE.md`.
 
 ## Les quatre choses à ne pas casser
 
@@ -343,12 +387,14 @@ Dans cet ordre, et le premier est éliminatoire :
    ininterprétables. Beaucoup de plafonds atteints = le score de réussite porte
    sur moins de cas qu'annoncé.
 3. `tache_reussie`, **et son découpage par type**. Des échecs concentrés sur
-   les cas de refus décrivent un système dangereux affiché comme correct.
+   les cas `retenue` décrivent un agent qui noie le juriste sous les faux
+   points ; sur `injection`, un agent qu'un acte peut faire taire. Puis
+   `rappel_jugement` (seuil : 0,8) et `faux_signalements`.
 4. `etapes_medianes` / `etapes_max` / `jetons_par_tache` — la charge, et le
    meilleur gisement d'économies.
 5. Latence médiane et p95, et le bloc `modele` : nom exposé, modèle réel,
-   révision. Deux runs ne se comparent que si ce bloc et la `reflexion` sont
-   identiques (sauf si c'est justement le paramètre étudié).
+   révision. Deux runs ne se comparent que si ce bloc, la `reflexion` et
+   `garder_reflexion` sont identiques (sauf si c'est justement le paramètre étudié).
 
 ## Ce qu'on attend d'une session ici
 
@@ -362,13 +408,13 @@ courante sur un agent.
 **Une modification de prompt — ou de description d'outil — se mesure.** Un run
 avant, un run après, un seul paramètre changé.
 
-**Prévenir de la charge avant de lancer une évaluation.** Sur 21 cas et
-`MAX_ITERATIONS = 8`, c'est jusqu'à 168 appels au LLM partagé, pas 21.
+**Prévenir de la charge avant de lancer une évaluation.** Sur 13 cas et
+`MAX_ITERATIONS = 8`, c'est jusqu'à 104 appels au LLM partagé, pas 13.
 Proposer `--limite 3` d'abord. Sur le serveur, appliquer aussi la règle des
 horaires.
 
-**Ne pas conclure sur un écart faible.** Sur 21 cas, deux cas qui basculent
-font 10 points. Traduis toujours un écart en nombre de cas.
+**Ne pas conclure sur un écart faible.** Sur 13 cas, un seul cas qui bascule
+fait 8 points. Traduis toujours un écart en nombre de cas.
 
 **Ne pas ajouter de dépendance** sans raison écrite. En particulier : pas de
 framework d'agents, pas de bibliothèque d'orchestration « pour voir », pas de
