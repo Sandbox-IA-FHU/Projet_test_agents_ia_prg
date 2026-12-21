@@ -89,13 +89,13 @@ dire et demander. Commiter et pousser ce qui est stable avant de s'arrêter.
 | `docs/demandes/` | Fiches de demande d'agent (`<pôle>/<id>.md`) et d'outil (`outils/<nom>.md`) |
 | `apps/chatbot/agents/<id>/` | Les brouillons d'agents, au chemin de production |
 | `essais/<id>/` | `RESULTATS.md` : validations et essais |
-| `socle/`, `audit/revue-paie/` | Code hérité de l'ancienne méthode (moteur maison et skill de paie), gardé en référence ; voir plus bas |
+| `audit/revue-paie/` | Code hérité de l'ancienne méthode (lecteurs, générateur de dossiers fictifs, règles), gardé en référence ; voir plus bas |
 
 ### Agents en cours
 
 | Agent | Où en est-il | À lire |
 |---|---|---|
-| `revue-paie` | Brouillon validé le 2026-12-21 (version `15f459fcf6a6`). Cadrage avec Florian à faire : la DSN (format `.edi` non accepté, aucun outil), 10 fichiers par message, libellés du FEC qui portent des noms. Fichiers de `cas/` à générer. | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
+| `revue-paie` | Brouillon validé le 2026-12-21 (version `15f459fcf6a6`). Cadrage avec Florian à faire : la DSN (format `.edi` non accepté, aucun outil ; limite de 10 fichiers par message gardée), libellés du FEC qui portent des noms. Fichiers de `cas/` à générer. | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
 
 ### Fichiers fictifs des cas
 
@@ -107,9 +107,11 @@ Un nom qui ressemble à un vrai client se remplace.
 
 ## Le code hérité
 
-`socle/` et `audit/revue-paie/` viennent de l'ancienne méthode : moteur
-d'agent maison qui appelait le modèle brut, plus joignable depuis le
-10/12/2026. On ne les développe plus. Ils restent :
+`audit/revue-paie/` vient de l'ancienne méthode. Le moteur d'agent maison
+(`socle/`) et la partie qui appelait le modèle brut (`explication.py`, son
+prompt, `evaluate.py`) ont été retirés le 2026-12-21 : ils restent dans
+l'historique Git. **Tout appel au modèle passe désormais par l'API du
+chatbot.** Ce qui reste n'appelle aucun modèle, et sert :
 
 - comme **générateur de dossiers fictifs** (`fictif.py`, `anomalies.py`)
   pour les `cas/` ;
@@ -119,7 +121,7 @@ d'agent maison qui appelait le modèle brut, plus joignable depuis le
 - comme base possible d'un **outil métier DSN** (`dsn.py`), si Florian le
   décide.
 
-Tant qu'ils sont dans le dépôt, leurs tests et le lint restent verts (CI) :
+Tant qu'il est dans le dépôt, ses tests et le lint restent verts (CI) :
 
 ```bash
 docker compose run --rm agent-projet_test_agents_ia_prg pytest
@@ -128,13 +130,16 @@ docker compose run --rm agent-projet_test_agents_ia_prg ruff format --check .
 ```
 
 Les conventions d'écriture Python sont dans
-[CONVENTIONS-PYTHON.md](CONVENTIONS-PYTHON.md). Avant de retoucher le socle,
-lire l'historique de ce fichier (`git log -p CLAUDE.md`) : plafond
-d'itérations, validation des outils sensibles, pas d'`eval`, contenu d'outil
-traité comme donnée.
+[CONVENTIONS-PYTHON.md](CONVENTIONS-PYTHON.md).
 
 ## Où en est-on
 
+- 2026-12-21 — `socle/` retiré (moteur maison interdit), avec
+  `explication.py`, son test, son prompt `explication_v1.md` et
+  `scripts/evaluate.py` ; `conftest.py` racine retiré (ne servait qu'au
+  socle). Variables du modèle brut retirées de `compose.yaml` et
+  `.env.example`, remplacées par celles du chatbot. Limite de 10 fichiers par
+  message gardée (décision de l'utilisateur). Tests verts (148).
 - 2026-12-21 — dépôt adapté à la méthode du chatbot : `docs/demandes/`,
   `apps/chatbot/agents/revue-paie/` (fiche, prompt, `BESOIN.md`, 4 cas),
   `essais/revue-paie/`. Brouillon validé par `/v1/agents/valider` (chatbot

@@ -55,8 +55,9 @@ du récapitulatif, balance tirée du FEC, puis recherche des écarts écriture p
 
 1. **La DSN** : outil métier à coder (`social_paie_dsn_lire`), demande d'outil
    à l'app documents, ou première version sans DSN. Florian doit trancher.
-2. Tenir en un seul agent, avec les 10 fichiers par message au plus : 12 DSN,
-   un récapitulatif et un FEC font 14 fichiers.
+2. ~~Le nombre de fichiers~~ : décidé le 2026-12-21, on garde la limite de
+   10 fichiers par message (12 DSN, un récapitulatif et un FEC en font 14 :
+   à organiser avec la décision sur la DSN).
 3. Les données personnelles : les libellés et comptes auxiliaires du FEC
    portent les noms des salariés, et `fec_lire` les rend.
 

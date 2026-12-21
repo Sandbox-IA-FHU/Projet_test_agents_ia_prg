@@ -4,9 +4,7 @@ La notation doit savoir faire échouer une mauvaise réponse : sinon un score
 de 100 % ne dirait rien.
 """
 
-import importlib.util
 import json
-import sys
 from pathlib import Path
 
 import pytest
@@ -188,24 +186,3 @@ def test_invalidCasesAreRefused(tmp_path, record, message):
     path.write_text(json.dumps({**base, **record}) + "\n", encoding="utf-8")
     with pytest.raises(EvaluationError, match=message):
         loadCaseSet(path)
-
-
-def test_runFileHoldsNoAmount(tmp_path, monkeypatch, capsys):
-    spec = importlib.util.spec_from_file_location(
-        "evaluate", SKILL_ROOT / "scripts" / "evaluate.py"
-    )
-    script = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(script)
-    monkeypatch.setattr(script, "RUNS_DIR", tmp_path)
-    monkeypatch.setattr(
-        sys, "argv", ["evaluate", "--methode", "regles", "--limite", "3"]
-    )
-    assert script.main() == 0
-
-    (runFile,) = tmp_path.glob("*.json")
-    text = runFile.read_text(encoding="utf-8") + capsys.readouterr().out
-    case = CASES["mois-non-comptabilise-mars"]
-    _, lines, _ = _run(case, tmp_path / "dossier")
-    amounts = {f"{line.dsn:.2f}" for line in lines if line.dsn}
-    assert amounts and not [a for a in amounts if a in text]
-    assert json.loads(runFile.read_text(encoding="utf-8"))["nb_cas"] == 3

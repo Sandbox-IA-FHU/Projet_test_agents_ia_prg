@@ -3,7 +3,8 @@
 > **Ancienne méthode, plus développée (2026-12-21).** L'agent se construit
 > désormais au format du chatbot : `apps/chatbot/agents/revue-paie/` (voir son
 > `BESOIN.md`). Ce dossier reste comme générateur de cas fictifs et comme
-> référence ; le modèle brut qu'il appelait n'est plus joignable.
+> référence ; son moteur maison et ses appels au modèle ont été retirés le
+> 2026-12-21.
 
 Prépare, pour l'auditeur, la feuille de travail du cycle personnel : les
 valeurs de la **DSN**, du **récapitulatif de paie et de charges sociales** et

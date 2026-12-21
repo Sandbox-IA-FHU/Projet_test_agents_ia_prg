@@ -37,9 +37,10 @@ propre au dossier. Il peut aussi préciser les codes de journal des à-nouveaux
 Demande type : « Voici le récap de paie et le FEC 2025 de la société, seuil
 50 €, prépare la feuille de travail du cycle personnel. »
 
-**À trancher** : 12 DSN, un récapitulatif et un FEC font 14 fichiers, au-delà
-des 10 fichiers par message. Les DSN peuvent arriver sur deux messages, ou en
-un seul fichier qui les regroupe.
+**Décidé le 2026-12-21** : on garde la limite du chatbot, **10 fichiers par
+message**. Un dossier complet (12 DSN, un récapitulatif, un FEC) fait
+14 fichiers : quand la DSN sera lue, elle devra arriver sur deux messages, ou
+en un seul fichier qui regroupe les mois (à voir avec la décision sur la DSN).
 
 ## Sortie
 

@@ -64,12 +64,11 @@ copié tel quel à l'intégration. Jamais de `domaines.json` ni d'`ordre.json`.
 
 | Dossier | Ce que c'est |
 |---|---|
-| `socle/` | Ancien moteur d'agent maison (boucle, client du LLM, outils). Plus utilisé pour un nouvel agent. |
-| `audit/revue-paie/` | Ancien skill de revue de paie sur ce moteur : lecteurs DSN, FEC et récapitulatif, générateur de dossiers fictifs, 38 cas mesurés. Sert à générer les fichiers de `cas/` et de référence pour le `BESOIN.md`. Son `CLAUDE.md` garde le journal. |
+| `audit/revue-paie/` | Ancien skill de revue de paie : lecteurs DSN, FEC et récapitulatif, générateur de dossiers fictifs, règles, 38 cas et leurs runs archivés. Sert à générer les fichiers de `cas/` et de référence pour le `BESOIN.md`. Son `CLAUDE.md` garde le journal. |
 
-Ce code reste testé (`pytest`, `ruff`) tant qu'il est dans le dépôt. Le
-modèle brut qu'il appelait n'est plus joignable : ses scripts d'évaluation ne
-tournent plus.
+Ce code n'appelle aucun modèle. Il reste testé (`pytest`, `ruff`) tant qu'il est
+dans le dépôt. L'ancien moteur maison (`socle/`) et la partie qui appelait le
+modèle brut ont été retirés le 2026-12-21 (dans l'historique Git).
 
 ---
 

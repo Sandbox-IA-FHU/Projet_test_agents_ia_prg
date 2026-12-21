@@ -1,7 +1,7 @@
 # Jeux d'évaluation du skill de revue de paie
 
 Tout est **inventé**. Un cas ne contient aucune donnée de paie : seulement
-une graine, une anomalie et un seuil. `scripts/evaluate.py` fabrique le
+une graine, une anomalie et un seuil. `evaluation.py` fabrique le
 dossier fictif (12 DSN, un FEC, un récapitulatif) dans un dossier temporaire,
 injecte l'anomalie (`src/revue_paie/anomalies.py`), puis l'efface.
 

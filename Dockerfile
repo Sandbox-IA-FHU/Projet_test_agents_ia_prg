@@ -22,7 +22,6 @@ WORKDIR /app
 # pyproject.toml change. uv a besoin du pyproject.toml de chaque membre de
 # l'espace de travail : en ajoutant un skill, ajouter sa ligne ici.
 COPY pyproject.toml uv.lock ./
-COPY socle/pyproject.toml socle/
 COPY audit/revue-paie/pyproject.toml audit/revue-paie/
 RUN uv sync --locked --no-install-workspace
 

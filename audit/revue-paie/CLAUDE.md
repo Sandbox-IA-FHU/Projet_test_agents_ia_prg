@@ -3,15 +3,17 @@
 > **Ancienne méthode, plus développée (2026-12-21).** L'agent se construit
 > désormais au format du chatbot : `apps/chatbot/agents/revue-paie/` (voir son
 > `BESOIN.md`). Ce dossier reste comme générateur de cas fictifs et comme
-> référence ; le modèle brut qu'il appelait n'est plus joignable.
+> référence. Le 2026-12-21, le socle et la partie qui appelait le modèle
+> (`explication.py`, son test, `prompts/explication_v1.md`,
+> `scripts/evaluate.py`) ont été retirés : ils restent dans l'historique Git.
+> Les sections ci-dessous qui les citent décrivent l'état au 2026-12-04.
 
 Ce fichier complète le `CLAUDE.md` racine, qui s'applique ici en entier
-(horaires du serveur, Git, invariants du socle, charge, diagnostic, lecture
-d'un run). Il ne contient que ce qui est propre à ce skill. Tous les chemins
+(horaires du serveur, Git, données, méthode du chatbot). Il ne garde que
+ce qui est propre à ce skill. Tous les chemins
 ci-dessous sont relatifs à ce dossier, sauf mention contraire.
 
-Ce dossier est **autonome** : Florian peut le récupérer seul, avec `socle/`
-pris au même commit. Rien ici ne doit importer un autre skill.
+Ce dossier est **autonome** : il ne dépend d'aucun autre dossier du dépôt.
 
 ## Le projet
 
@@ -107,8 +109,6 @@ docker compose run --rm agent-projet_test_agents_ia_prg pytest audit/revue-paie/
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/decrire_structure.py --dsn data/paie/*.edi --fec data/paie/FEC.txt --recap data/paie/recap.xlsx
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py --demo --seuil 50 --sortie data/paie/feuille-demo.xlsx
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py --cas mois-en-double-juin --seuil 50 --sortie data/paie/anomalies/mois-en-double-juin.xlsx
-docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/evaluate.py --methode regles --etiquette <nom>
-docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/evaluate.py --methode modele --jeu evaluations/jeux/paie_v2.jsonl --limite 3 --etiquette essai-v2-limite3
 docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py \
     --dsn data/paie/*.edi --fec data/paie/FEC.txt --recap data/paie/recap.xlsx --seuil 50 --sortie data/paie/feuille.xlsx
 ```
@@ -130,7 +130,6 @@ saisi par l'auditeur pour chaque dossier.
 | `anomalies.py` | Anomalies injectées dans un dossier fictif (jeux `paie_v1` et `paie_v2`) et leur vérité terrain `Anomaly` : cause, mois, montant, écritures. La clé du jeu nomme la variante, `Anomaly.kind` la cause. Jamais montrée au modèle. |
 | `points.py` | Un point par écart : contrôle, cause (liste fermée, ou « à investiguer »), mois, écritures, commentaire. |
 | `regles.py` | Point de comparaison par règles, sans modèle : quelle source est seule, quel mois, quelle forme dans le FEC. |
-| `explication.py` | **Le skill : seul module qui appelle le LLM.** Tâche (rapprochement, séries mensuelles), trois outils (`lireEcritures`, `listerJournaux`, `signalerPoint`), lancement de `socle.loop.runAgent`, compteurs de la trace. Aucun appel sans écart. |
 | `evaluation.py` | Jeu (graine + anomalie + seuil), fabrication du cas, notation, agrégats du run. |
 | `fictif.py` | Dossiers fictifs cohérents au centime, avec témoins. Taux inventés. `dropFecEntry` injecte une anomalie. |
 | `encoding.py` | Décodage UTF-8, sinon Latin-1. |
@@ -246,6 +245,12 @@ saisi par l'auditeur pour chaque dossier.
   journal de paie). **Seuil atteint sur 3 tirages sur 4, pas sur le 4e.**
   Prix de la garantie : médiane 4 à 5 tours (contre 3), 16 000 à 23 000
   jetons par cas (contre 10 000 à 13 000). Tests verts (270).
+
+- 2026-12-21 — nouvelle méthode : l'agent se construit au format du
+  chatbot (`apps/chatbot/agents/revue-paie/`). Retirés : le socle,
+  `explication.py`, `test_explication.py`, `prompts/explication_v1.md`,
+  `scripts/evaluate.py` (et son test `test_runFileHoldsNoAmount`). Les runs
+  archivés restent. Aucun module restant n'appelle de modèle.
 
 ## À travailler
 

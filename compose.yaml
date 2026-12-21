@@ -12,10 +12,12 @@
 #   docker compose run --rm agent-projet_test_agents_ia_prg ruff format --check .
 #   docker compose run --rm agent-projet_test_agents_ia_prg python audit/revue-paie/scripts/feuille_de_travail.py --demo --seuil 50 --sortie data/paie/feuille-demo.xlsx
 #
-# Un seul service pour tous les skills : l'image contient le socle et chaque
-# skill de l'espace de travail. On choisit le skill par le chemin du script.
+# Un seul service : l'image contient le code Python du dépôt (lecteurs et
+# générateur de dossiers fictifs de la revue de paie). On choisit le script
+# par son chemin.
 #
-# Pas de GPU, pas de port exposé : l'agent appelle le LLM par son API.
+# Pas de GPU, pas de port exposé : tout appel au modèle passe par l'API du
+# chatbot d'IAltonéo (~/CHATBOT-APPEL-API.md), jamais par le modèle brut.
 
 services:
   agent-projet_test_agents_ia_prg:
@@ -32,14 +34,11 @@ services:
     environment:
       TZ: Europe/Paris
       # Lues dans le .env du dossier où l'on lance docker compose, jamais
-      # écrites ici. config.py échoue au démarrage si LLM_BASE_URL manque.
-      LLM_BASE_URL: ${LLM_BASE_URL:-}
-      LLM_MODEL: ${LLM_MODEL:-}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_MODEL_REVISION: ${LLM_MODEL_REVISION:-}
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      APPROBATION: ${APPROBATION:-refus}
-      RELECTURE_SORTIE: ${RELECTURE_SORTIE:-}
+      # écrites ici : adresses du chatbot et du service des fichiers vues
+      # depuis un conteneur, et nom du compte d'essai (X-Altoneo-Client).
+      CHATBOT_URL: ${CHATBOT_URL:-}
+      DOCUMENTS_URL: ${DOCUMENTS_URL:-}
+      ALTONEO_CLIENT: ${ALTONEO_CLIENT:-}
       # Aucun cache écrit dans le dépôt monté.
       RUFF_CACHE_DIR: /tmp/ruff-cache
       UV_CACHE_DIR: /tmp/uv-cache

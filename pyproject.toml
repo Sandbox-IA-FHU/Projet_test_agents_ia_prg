@@ -1,13 +1,13 @@
-# Racine de l'espace de travail : rassemble le socle et les skills, porte les
+# Racine de l'espace de travail : rassemble le code hérité (audit/revue-paie), porte les
 # outils de développement et leur configuration. Chaque skill a son propre
 # pyproject.toml dans son dossier. Ajouter un skill : l'ajouter à `members`,
 # à `dependencies` et à `[tool.uv.sources]`, et ses tests à `testpaths`.
 [project]
 name = "projet-test-agents-ia-prg"
 version = "0.1.0"
-description = "Skills à outils sur le LLM local : socle commun, un dossier par skill"
+description = "Agents pour le chatbot d'IAltonéo ; code hérité de la revue de paie (lecteurs, dossiers fictifs)"
 requires-python = ">=3.13"
-dependencies = ["socle", "revue-paie"]
+dependencies = ["revue-paie"]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.14"]
@@ -16,17 +16,16 @@ dev = ["pytest>=8", "ruff>=0.14"]
 package = false
 
 [tool.uv.workspace]
-members = ["socle", "audit/revue-paie"]
+members = ["audit/revue-paie"]
 
 [tool.uv.sources]
-socle = { workspace = true }
 revue-paie = { workspace = true }
 
 [tool.ruff]
 line-length = 88
 target-version = "py313"
 # Sources de chaque paquet : pour que l'ordre des imports les reconnaisse.
-src = ["socle/src", "audit/revue-paie/src"]
+src = ["audit/revue-paie/src"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "C4", "PTH", "T20", "RUF"]
@@ -51,7 +50,6 @@ ignore = [
 
 [tool.pytest.ini_options]
 testpaths = [
-    "socle/tests",
     "audit/revue-paie/tests",
 ]
 # Chaque paquet a son dossier tests/ : sans importlib, deux test_*.py de même

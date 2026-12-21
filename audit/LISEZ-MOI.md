@@ -1,7 +1,8 @@
 # Audit — code hérité de l'ancienne méthode
 
-Ce dossier contient l'ancien skill de revue de paie, construit sur le moteur
-maison `socle/`. **Il n'est plus développé** : l'agent se construit
+Ce dossier contient ce qui reste de l'ancien skill de revue de paie, sans son
+moteur maison ni ses appels au modèle (retirés le 2026-12-21). **Il n'est
+plus développé** : l'agent se construit
 désormais au format du chatbot, dans `apps/chatbot/agents/revue-paie/`
 (voir son `BESOIN.md`).
 
