@@ -51,14 +51,18 @@ du récapitulatif, balance tirée du FEC, puis recherche des écarts écriture p
   38 cas fictifs mesurés sur le modèle : 18 sur 18 et 20 sur 20 au meilleur
   tirage (journal dans son `CLAUDE.md`).
 
-## À trancher au cadrage
+## Décisions de cadrage (Florian, 2026-12-21)
 
-1. **La DSN** : outil métier à coder (`social_paie_dsn_lire`), demande d'outil
-   à l'app documents, ou première version sans DSN. Florian doit trancher.
-2. ~~Le nombre de fichiers~~ : décidé le 2026-12-21, on garde la limite de
-   10 fichiers par message (12 DSN, un récapitulatif et un FEC en font 14 :
-   à organiser avec la décision sur la DSN).
-3. Les données personnelles : les libellés et comptes auxiliaires du FEC
-   portent les noms des salariés, et `fec_lire` les rend.
+1. **La DSN** : le lecteur DSN de l'ancien skill est gardé, comme code propre
+   à un agent métier. Il deviendra un outil métier
+   (`apps/documents/moteur/metier/…`). Restent à fixer : son domaine, son nom,
+   et l'acceptation du format `.edi` au dépôt de fichiers.
+2. **Le nombre de fichiers** : on garde la limite de 10 fichiers par message.
+3. **Les données personnelles** : les noms dans les libellés et comptes
+   auxiliaires du FEC n'ont pas à être masqués, car le modèle tourne sur un
+   cloud privé.
+4. **Les fichiers d'essai** : le générateur de dossiers fictifs et ses cas
+   restent dans le dépôt, puisqu'ils sont fictifs. Les fichiers réels
+   d'essai restent **hors du dépôt**.
 
 Le détail est dans `apps/chatbot/agents/revue-paie/BESOIN.md`.

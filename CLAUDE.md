@@ -56,8 +56,10 @@ Ce qu'on attend d'une session :
   main.
 - Pas d'interface web, jamais de GPU, pas de commit dans le dépôt de
   production.
-- Pas de donnée réelle sans l'accord écrit de Florian, au cas par cas, hors
-  du dépôt (dans `data/`, ignoré par Git), effacée après l'essai. Claude Code
+- Pas de donnée réelle sans l'accord écrit de Florian, au cas par cas,
+  **hors du dépôt** (jamais commitée ; `data/` est ignoré par Git), effacée
+  après l'essai. Les fichiers d'essai du dépôt sont **fictifs** : générateur
+  et cas fictifs validés par Florian le 2026-12-21. Claude Code
   ne lit pas les fichiers de `data/`.
 
 ## Horaires du serveur de staging
@@ -95,7 +97,7 @@ dire et demander. Commiter et pousser ce qui est stable avant de s'arrêter.
 
 | Agent | Où en est-il | À lire |
 |---|---|---|
-| `revue-paie` | Brouillon validé le 2026-12-21 (version `15f459fcf6a6`). Cadrage avec Florian à faire : la DSN (format `.edi` non accepté, aucun outil ; limite de 10 fichiers par message gardée), libellés du FEC qui portent des noms. Fichiers de `cas/` à générer. | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
+| `revue-paie` | Brouillon validé le 2026-12-21 (version `1ef33ecd9cac`). Cadrage du 2026-12-21 (Florian) : lecteur DSN gardé comme futur outil métier (domaine, nom et format `.edi` à fixer), 10 fichiers par message, noms du FEC non masqués (cloud privé). Fichiers de `cas/` à générer. | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
 
 ### Fichiers fictifs des cas
 
@@ -118,8 +120,9 @@ chatbot.** Ce qui reste n'appelle aucun modèle, et sert :
 - comme **source métier** du `BESOIN.md` (contrôles
   `controles/rapprochement.toml`, causes d'écart `points.py`, journal et
   décisions dans `audit/revue-paie/CLAUDE.md`) ;
-- comme base possible d'un **outil métier DSN** (`dsn.py`), si Florian le
-  décide.
+- comme **lecteur DSN** (`dsn.py`), gardé avec l'accord de Florian
+  (2026-12-21) : code propre à un agent métier, futur outil
+  `apps/documents/moteur/metier/…`.
 
 Tant qu'il est dans le dépôt, ses tests et le lint restent verts (CI) :
 
@@ -134,6 +137,10 @@ Les conventions d'écriture Python sont dans
 
 ## Où en est-on
 
+- 2026-12-21 — décisions de Florian : générateur et cas fictifs gardés
+  dans le dépôt, fichiers réels hors du dépôt ; lecteur DSN gardé (futur
+  outil métier) ; noms du FEC non masqués (cloud privé). `BESOIN.md`, prompt
+  et fiche de demande mis à jour.
 - 2026-12-21 — `socle/` retiré (moteur maison interdit), avec
   `explication.py`, son test, son prompt `explication_v1.md` et
   `scripts/evaluate.py` ; `conftest.py` racine retiré (ne servait qu'au

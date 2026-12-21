@@ -17,9 +17,9 @@ L'agent prépare la feuille, mais c'est l'auditeur qui conclut.
 ## Domaines métier
 
 - `audit` : la feuille sert au dossier de travail de l'auditeur.
-- **À trancher** : `social-paie` en plus, si la DSN est lue par un outil
-  métier de ce domaine (un outil propre à un métier n'est permis qu'à un agent
-  de ce domaine).
+- **À trancher** : `social-paie` en plus, si l'outil métier qui lira la DSN
+  est rangé dans ce domaine (un outil propre à un métier n'est permis qu'à un
+  agent de ce domaine). Voir « Entrées ».
 
 ## Entrées
 
@@ -28,7 +28,17 @@ L'agent prépare la feuille, mais c'est l'auditeur qui conclut.
 | Récapitulatif annuel de paie et de charges | `xlsx` | 1 | Lignes « Salaire Brut », « Net imposable », « Impôt sur le revenu prélevé à la source - PAS », « Net à payer » (colonne `Salarial`) ; charges patronales (ligne et colonne à confirmer, hypothèse : « Total des retenues », colonne `Patronal`) |
 | FEC de l'exercice | `fec` | 1 | Mouvements des comptes de paie par mois, hors journal d'à-nouveaux |
 | FEC de début de l'exercice suivant | `fec` | 0 ou 1 | Facultatif : sert à reconnaître une paie de décembre passée en janvier N+1 |
-| DSN mensuelles | `.edi` | 12 | Totaux du mois : brut, net imposable, net versé, PAS, versements par organisme. **À trancher** : format non accepté au dépôt aujourd'hui, aucun outil de lecture |
+| DSN mensuelles | `.edi` | 12 | Totaux du mois : brut, net imposable, net versé, PAS, versements par organisme. Lus par un **outil métier** (voir ci-dessous) |
+
+**Lecture de la DSN** : décidé par Florian le 2026-12-21, le lecteur DSN de
+l'ancien skill (`audit/revue-paie/src/revue_paie/dsn.py`) est **gardé**,
+comme code propre à un agent métier. Il deviendra un outil métier, au chemin
+`apps/documents/moteur/metier/<domaine>/<outil>/` (`~/GUIDE-AGENTS.md`,
+section 4), intégré par l'app documents après revue. Il ne garde que les
+totaux du mois (jamais le NIR ni les noms), ce qui est testé. **Reste à
+faire** : le domaine et le nom de l'outil, l'acceptation du format `.edi` au
+dépôt de fichiers, et l'ajout de l'outil et du format `edi` à `agent.json`.
+D'ici là, le brouillon travaille sur le récapitulatif et le FEC.
 
 L'utilisateur donne aussi **son seuil de signification**, un montant en euros
 propre au dossier. Il peut aussi préciser les codes de journal des à-nouveaux
@@ -123,11 +133,13 @@ apparents), revue analytique des effectifs et de la masse salariale
 - **Hors sujet** (abstention `hors_agent`) : établir une paie ou une DSN,
   calculer des cotisations, répondre à une question de droit social, tout
   autre contrôle comptable que le cycle personnel.
-- **Données personnelles** : aucun nom, NIR ni compte auxiliaire de salarié
-  dans la feuille ni dans la réponse. **À trancher** : `fec_lire` rend les
-  libellés d'écriture, qui portent des noms en paie. L'ancien skill ne les
-  montrait jamais au modèle. Il faut un outil qui les masque, ou une règle
-  écrite et acceptée par Florian.
+- **Données personnelles** : décidé par Florian le 2026-12-21, les libellés
+  d'écriture et comptes auxiliaires du FEC, qui portent les noms des salariés
+  en paie, **n'ont pas à être masqués** : le modèle tourne sur un cloud privé.
+  L'agent les lit avec `fec_lire` pour comprendre une écriture (« acompte »,
+  « prime », contrepassation…) et cite chaque écriture en cause par son n° de
+  ligne et son libellé. Il ne recopie aucune autre donnée de salarié : pas de
+  NIR, pas d'adresse, pas de liste nominative.
 - Un récapitulatif en PDF scanné : le dire, sans rien deviner (mis de côté le
   2026-12-03).
 
