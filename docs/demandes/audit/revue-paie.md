@@ -1,4 +1,4 @@
-# Demande — Revue de paie : rapprochement DSN, récapitulatif de paie et FEC
+# Demande — Revue paie : rapprochement DSN, récapitulatif de paie et FEC
 
 > Fiche de demande (étape 1 du circuit, `GUIDE-AGENTS.md`). Agent visé :
 > `apps/chatbot/agents/revue-paie/`. Aucune donnée réelle ici : ce dépôt est
@@ -54,9 +54,9 @@ du récapitulatif, balance tirée du FEC, puis recherche des écarts écriture p
 ## Décisions de cadrage (Florian, 2026-12-21)
 
 1. **La DSN** : le lecteur DSN de l'ancien skill est gardé, comme code propre
-   à un agent métier. Il deviendra un outil métier
-   (`apps/documents/moteur/metier/…`). Restent à fixer : son domaine, son nom,
-   et l'acceptation du format `.edi` au dépôt de fichiers.
+   à un agent métier, et fait partie de l'agent : outil `audit_dsn_lire`,
+   domaine `audit` (`apps/documents/moteur/metier/audit/audit_dsn_lire/`).
+   Reste à demander l'acceptation du format `.edi` au dépôt de fichiers.
 2. **Le nombre de fichiers** : on garde la limite de 10 fichiers par message.
 3. **Les données personnelles** : les noms dans les libellés et comptes
    auxiliaires du FEC n'ont pas à être masqués, car le modèle tourne sur un

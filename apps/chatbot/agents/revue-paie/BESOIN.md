@@ -1,4 +1,4 @@
-# BESOIN — Revue de paie (`revue-paie`)
+# BESOIN — Revue paie (`revue-paie`)
 
 > Premier jet, 2026-12-21, à reprendre avec Florian et le Créateur agents.
 > Les points encore ouverts sont signalés « **À trancher** ». Toutes les
@@ -17,9 +17,8 @@ L'agent prépare la feuille, mais c'est l'auditeur qui conclut.
 ## Domaines métier
 
 - `audit` : la feuille sert au dossier de travail de l'auditeur.
-- **À trancher** : `social-paie` en plus, si l'outil métier qui lira la DSN
-  est rangé dans ce domaine (un outil propre à un métier n'est permis qu'à un
-  agent de ce domaine). Voir « Entrées ».
+- Domaine unique, décidé le 2026-12-21 : le lecteur DSN fait partie de
+  l'agent, comme outil métier du domaine `audit` (voir « Entrées »).
 
 ## Entrées
 
@@ -34,10 +33,12 @@ L'agent prépare la feuille, mais c'est l'auditeur qui conclut.
 l'ancien skill (`audit/revue-paie/src/revue_paie/dsn.py`) est **gardé**,
 comme code propre à un agent métier. Il deviendra un outil métier, au chemin
 `apps/documents/moteur/metier/<domaine>/<outil>/` (`~/GUIDE-AGENTS.md`,
-section 4), intégré par l'app documents après revue. Il ne garde que les
-totaux du mois (jamais le NIR ni les noms), ce qui est testé. **Reste à
-faire** : le domaine et le nom de l'outil, l'acceptation du format `.edi` au
-dépôt de fichiers, et l'ajout de l'outil et du format `edi` à `agent.json`.
+section 4), intégré par l'app documents après revue : domaine `audit`, outil
+`audit_dsn_lire`, dans `apps/documents/moteur/metier/audit/audit_dsn_lire/`
+(décidé le 2026-12-21). Il ne garde que les totaux du mois (jamais le NIR ni
+les noms), ce qui est testé. **Reste à faire** : y déplacer le code avec son
+`SPEC.md` et ses tests fictifs, demander l'acceptation du format `.edi` au
+dépôt de fichiers, puis ajouter l'outil et le format à `agent.json`.
 D'ici là, le brouillon travaille sur le récapitulatif et le FEC.
 
 L'utilisateur donne aussi **son seuil de signification**, un montant en euros

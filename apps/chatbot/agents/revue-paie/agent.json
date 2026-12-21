@@ -1,6 +1,6 @@
 {
   "id": "revue-paie",
-  "nom": "Revue de paie : rapprochement récap, DSN et FEC",
+  "nom": "Revue paie",
   "description": "Prépare la feuille de travail du cycle personnel : récapitulatif de paie, DSN et FEC côte à côte, écarts, et une explication ou un point à investiguer pour chaque écart significatif.",
   "invite": "Joignez le récapitulatif de paie (Excel) et le FEC de l'exercice, et donnez votre seuil : je prépare la feuille de rapprochement.",
   "domaines_metier": ["audit"],

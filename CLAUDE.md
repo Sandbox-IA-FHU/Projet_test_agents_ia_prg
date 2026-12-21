@@ -97,7 +97,7 @@ dire et demander. Commiter et pousser ce qui est stable avant de s'arrêter.
 
 | Agent | Où en est-il | À lire |
 |---|---|---|
-| `revue-paie` | Brouillon validé le 2026-12-21 (version `1ef33ecd9cac`). Cadrage du 2026-12-21 (Florian) : lecteur DSN gardé comme futur outil métier (domaine, nom et format `.edi` à fixer), 10 fichiers par message, noms du FEC non masqués (cloud privé). Fichiers de `cas/` à générer. | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
+| `revue-paie` | Brouillon validé le 2026-12-21 (version `859e1b347e82`). Cadrage du 2026-12-21 (Florian) : agent « Revue paie », domaine `audit` ; lecteur DSN gardé comme outil métier `audit_dsn_lire` (code à déplacer, format `.edi` à faire accepter), 10 fichiers par message, noms du FEC non masqués (cloud privé). Fichiers de `cas/` à générer. | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
 
 ### Fichiers fictifs des cas
 
@@ -137,6 +137,8 @@ Les conventions d'écriture Python sont dans
 
 ## Où en est-on
 
+- 2026-12-21 — agent nommé « Revue paie », domaine `audit` seul ; le
+  lecteur DSN devient l'outil métier `audit_dsn_lire` de l'agent.
 - 2026-12-21 — décisions de Florian : générateur et cas fictifs gardés
   dans le dépôt, fichiers réels hors du dépôt ; lecteur DSN gardé (futur
   outil métier) ; noms du FEC non masqués (cloud privé). `BESOIN.md`, prompt
