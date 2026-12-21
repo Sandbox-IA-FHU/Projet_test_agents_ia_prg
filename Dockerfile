@@ -23,7 +23,6 @@ WORKDIR /app
 # l'espace de travail : en ajoutant un skill, ajouter sa ligne ici.
 COPY pyproject.toml uv.lock ./
 COPY socle/pyproject.toml socle/
-COPY droit-des-affaires/relecture-actes/pyproject.toml droit-des-affaires/relecture-actes/
 COPY audit/revue-paie/pyproject.toml audit/revue-paie/
 RUN uv sync --locked --no-install-workspace
 
@@ -35,4 +34,4 @@ RUN uv sync --locked
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin agent
 USER agent
 
-CMD ["python", "droit-des-affaires/relecture-actes/scripts/run_agent.py", "--help"]
+CMD ["python", "audit/revue-paie/scripts/feuille_de_travail.py", "--help"]

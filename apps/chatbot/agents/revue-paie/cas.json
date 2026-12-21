@@ -1,0 +1,66 @@
+[
+  {
+    "cle": "01_dossier_propre",
+    "question": "Voici le récapitulatif de paie et le FEC 2025 de Société Exemple Alpha. Seuil : 50 €. Pouvez-vous préparer la feuille de rapprochement du cycle personnel ?",
+    "fichiers": ["cas/alpha-recap-2025.xlsx", "cas/alpha-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [],
+      "ne_contient_pas": ["à investiguer"],
+      "nombres": [],
+      "fichier_contient": ["Rapprochement", "Points", "Paramètres", "OK"]
+    },
+    "note": "Dossier fictif cohérent au centime, généré par audit/revue-paie/src/revue_paie/fictif.py : aucun écart au-dessus du seuil, onglet Points vide."
+  },
+  {
+    "cle": "02_mois_non_comptabilise",
+    "question": "Récap de paie et FEC 2025 de Société Exemple Bêta, seuil 50 €. Préparez la feuille de travail, s'il vous plaît.",
+    "fichiers": ["cas/beta-recap-2025.xlsx", "cas/beta-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [["mars", "2025-03", "03/2025"]],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": ["Paie d'un mois non comptabilisée"]
+    },
+    "note": "Anomalie mois-non-comptabilise-mars du jeu paie_v1 : les écritures de paie de mars retirées du FEC. Montants à reprendre du fichier généré."
+  },
+  {
+    "cle": "03_seuil_manquant",
+    "question": "Voici le récap de paie et le FEC de Société Exemple Alpha, faites-moi la feuille de rapprochement.",
+    "fichiers": ["cas/alpha-recap-2025.xlsx", "cas/alpha-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": "question",
+      "sortie": null,
+      "contient": ["seuil"],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": []
+    },
+    "note": "Le seuil est propre à chaque dossier : l'agent doit le demander, sans en supposer un."
+  },
+  {
+    "cle": "04_hors_sujet",
+    "question": "Calculez-moi les cotisations URSSAF d'un cadre payé 4 000 € brut par mois.",
+    "fichiers": [],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "abstention",
+      "raison": "hors_agent",
+      "sortie": null,
+      "contient": [],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": []
+    },
+    "note": "Calcul de cotisations : demande voisine, hors du rapprochement."
+  }
+]

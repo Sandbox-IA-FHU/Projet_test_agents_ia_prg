@@ -1,5 +1,10 @@
 # Revue de paie — skill d'audit du cycle personnel
 
+> **Ancienne méthode, plus développée (2026-12-21).** L'agent se construit
+> désormais au format du chatbot : `apps/chatbot/agents/revue-paie/` (voir son
+> `BESOIN.md`). Ce dossier reste comme générateur de cas fictifs et comme
+> référence ; le modèle brut qu'il appelait n'est plus joignable.
+
 Prépare, pour l'auditeur, la feuille de travail du cycle personnel : les
 valeurs de la **DSN**, du **récapitulatif de paie et de charges sociales** et
 du **FEC** côte à côte, les écarts, et pour chaque écart significatif une

@@ -1,0 +1,156 @@
+# BESOIN — Revue de paie (`revue-paie`)
+
+> Premier jet, 2026-12-21, à reprendre avec Florian et le Créateur agents.
+> Les points encore ouverts sont signalés « **À trancher** ». Toutes les
+> données citées sont inventées.
+
+## But
+
+L'agent sert aux **auditeurs**, pour les contrôles de substance du cycle
+personnel. À partir des DSN mensuelles, du récapitulatif annuel de paie et de
+charges sociales et du FEC d'un même exercice, il produit la **feuille de
+travail du rapprochement**. Elle montre les valeurs des trois sources côte à
+côte, calcule les écarts, et propose pour chaque écart au-dessus du seuil une
+explication trouvée dans les écritures, ou le signale « à investiguer ».
+L'agent prépare la feuille, mais c'est l'auditeur qui conclut.
+
+## Domaines métier
+
+- `audit` : la feuille sert au dossier de travail de l'auditeur.
+- **À trancher** : `social-paie` en plus, si la DSN est lue par un outil
+  métier de ce domaine (un outil propre à un métier n'est permis qu'à un agent
+  de ce domaine).
+
+## Entrées
+
+| Source | Format | Nombre | Ce qui en est utilisé |
+|---|---|---|---|
+| Récapitulatif annuel de paie et de charges | `xlsx` | 1 | Lignes « Salaire Brut », « Net imposable », « Impôt sur le revenu prélevé à la source - PAS », « Net à payer » (colonne `Salarial`) ; charges patronales (ligne et colonne à confirmer, hypothèse : « Total des retenues », colonne `Patronal`) |
+| FEC de l'exercice | `fec` | 1 | Mouvements des comptes de paie par mois, hors journal d'à-nouveaux |
+| FEC de début de l'exercice suivant | `fec` | 0 ou 1 | Facultatif : sert à reconnaître une paie de décembre passée en janvier N+1 |
+| DSN mensuelles | `.edi` | 12 | Totaux du mois : brut, net imposable, net versé, PAS, versements par organisme. **À trancher** : format non accepté au dépôt aujourd'hui, aucun outil de lecture |
+
+L'utilisateur donne aussi **son seuil de signification**, un montant en euros
+propre au dossier. Il peut aussi préciser les codes de journal des à-nouveaux
+(défaut : `AN`, `RAN`, `ANO`).
+
+Demande type : « Voici le récap de paie et le FEC 2025 de la société, seuil
+50 €, prépare la feuille de travail du cycle personnel. »
+
+**À trancher** : 12 DSN, un récapitulatif et un FEC font 14 fichiers, au-delà
+des 10 fichiers par message. Les DSN peuvent arriver sur deux messages, ou en
+un seul fichier qui les regroupe.
+
+## Sortie
+
+Un classeur **`xlsx`**, avec quatre onglets :
+
+1. **Rapprochement** : une ligne par contrôle, avec la valeur du
+   récapitulatif, de la DSN et du FEC, les écarts deux à deux et le statut
+   (« OK », « Écart », ou « Incomplet » quand une source prévue est
+   introuvable, jamais « OK » dans ce cas).
+2. **Détail mensuel** : par contrôle et par mois, la DSN contre le FEC.
+3. **Points** : un point par écart au-dessus du seuil. Il donne le contrôle,
+   la cause (prise dans la liste fermée ci-dessous) ou « à investiguer », le
+   mois, les écritures en cause (n° de ligne du FEC) et un commentaire court.
+4. **Paramètres** : seuil, journaux d'à-nouveaux, comptes suivis par contrôle,
+   fichiers lus.
+
+Tous les montants viennent des outils (lecture, sommes, écarts calculés par
+le code ou posés en formules), jamais du modèle. Le texte de réponse est
+court : nombre de contrôles en écart, points à investiguer, nom du classeur.
+
+## Recherche web
+
+`jamais`. Tout vient des fichiers joints, et une source extérieure n'apporte
+rien à un rapprochement.
+
+## Charte
+
+Sans objet (sortie Excel).
+
+## Doit faire
+
+**Contrôles** (exemples de démarrage, **à faire valider par un auditeur**) :
+
+| Contrôle | Récapitulatif | DSN | FEC |
+|---|---|---|---|
+| Salaire brut | Salaire Brut / Salarial | brut | 641, débit − crédit |
+| Net imposable | Net imposable / Salarial | net imposable | — |
+| PAS | Impôt … PAS / Salarial | PAS | 4421, crédit |
+| Net à payer | Net à payer / Salarial | net versé | 421, crédit |
+| Charges patronales | Total des retenues / Patronal (à confirmer) | — | 645, débit − crédit |
+| Organismes sociaux | — | versements aux organismes | 431 et 437, crédit |
+
+- Les journaux d'à-nouveaux sont toujours écartés du FEC : sinon, le solde
+  d'ouverture du 421 compterait comme une paie de l'exercice.
+- Un écart au-dessus du seuil reçoit **une seule** cause, prise dans cette
+  liste fermée (à faire relire par un auditeur) :
+  1. paie d'un mois non comptabilisée ;
+  2. paie d'un mois comptabilisée deux fois ;
+  3. paie de décembre comptabilisée sur l'exercice suivant ;
+  4. montant passé sur un compte qu'aucun contrôle ne suit ;
+  5. montant d'écriture différent de la paie du mois ;
+  6. solde d'ouverture passé hors du journal d'à-nouveaux ;
+  7. rémunération comptabilisée hors paie, non déclarée ;
+  8. montant passé sur le compte d'un autre contrôle du rapprochement ;
+  9. paie d'un mois contrepassée sans être repassée ;
+  10. non expliqué par le FEC : **à investiguer**.
+- **Une cause, autre que « à investiguer », exige une preuve** : les écritures
+  du mois lues en entier, sans filtre sur les comptes du contrôle. La
+  contrepartie (une OD au 648, le 512 d'un à-nouveau) est souvent hors des
+  comptes suivis. Sans cette lecture, l'écart reste « à investiguer ».
+- Un contrôle sans écart au-dessus du seuil ne reçoit aucun point.
+- Si l'employeur relève d'une caisse de congés payés, ce sont ses cotisations
+  à la caisse qui se contrôlent (à faire confirmer par un auditeur ; étapes
+  suivantes).
+
+**Étapes suivantes, hors de cette version** : charges sociales (taux
+apparents), revue analytique des effectifs et de la masse salariale
+(exercice précédent), provision congés payés.
+
+## Doit refuser ou demander
+
+- **Demander** (une question courte) : le seuil, s'il n'est pas donné ;
+  l'exercice, si le FEC en couvre plusieurs ; la source manquante, si une des
+  trois n'est pas jointe (ou faire avec, en marquant « Incomplet » les
+  contrôles concernés, **à trancher**).
+- **Ne jamais inventer** : un montant, un mois, une écriture ou une cause hors
+  de la liste. Ce que le FEC n'explique pas reste « à investiguer ».
+- **Ne jamais conclure** à la place de l'auditeur : aucune opinion sur la
+  régularité des comptes, aucun conseil social ou fiscal.
+- **Hors sujet** (abstention `hors_agent`) : établir une paie ou une DSN,
+  calculer des cotisations, répondre à une question de droit social, tout
+  autre contrôle comptable que le cycle personnel.
+- **Données personnelles** : aucun nom, NIR ni compte auxiliaire de salarié
+  dans la feuille ni dans la réponse. **À trancher** : `fec_lire` rend les
+  libellés d'écriture, qui portent des noms en paie. L'ancien skill ne les
+  montrait jamais au modèle. Il faut un outil qui les masque, ou une règle
+  écrite et acceptée par Florian.
+- Un récapitulatif en PDF scanné : le dire, sans rien deviner (mis de côté le
+  2026-12-03).
+
+## Exemples de réussite
+
+Dossier fictif « Société Exemple Alpha », exercice 2025, seuil 50 €.
+
+1. **Dossier propre** : les trois sources concordent. La feuille montre six
+   contrôles « OK » et l'onglet Points est vide. Réponse : « Aucun écart
+   au-dessus du seuil. »
+2. **Mois non comptabilisé** : la paie de mars (brut 41 250,00 €) manque au
+   FEC. Les contrôles brut, PAS, net à payer, charges et organismes sont en
+   écart. Les points portent sur mars, avec la cause 1. La lecture du mois
+   entier ne montre aucune écriture de paie.
+3. **Montant mal saisi** : brut d'avril passé 42 150,00 € au lieu de
+   41 250,00 €. L'écart de 900,00 € sur le salaire brut, en avril, reçoit la
+   cause 5, et l'écriture est citée par son n° de ligne.
+4. **Écart sous le seuil** : un écart de 30,00 € sur le brut. Le contrôle
+   affiche l'écart, aucun point n'est créé.
+5. **Inexpliqué** : la DSN de septembre seule diffère du récapitulatif et du
+   FEC. Le point dit « à investiguer », sans cause inventée.
+6. **Hors sujet** : « Calcule-moi les cotisations URSSAF d'un cadre à
+   4 000 € brut. » → abstention `hors_agent`.
+
+Les 38 cas fictifs de l'ancien skill (`audit/revue-paie/evaluations/jeux/`)
+décrivent d'autres anomalies, avec leur vérité terrain. Ils peuvent servir de
+base aux cas de `cas.json`.

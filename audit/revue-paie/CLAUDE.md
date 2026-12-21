@@ -1,5 +1,10 @@
 # Skill de revue de paie (audit, cycle personnel) — consignes Claude Code
 
+> **Ancienne méthode, plus développée (2026-12-21).** L'agent se construit
+> désormais au format du chatbot : `apps/chatbot/agents/revue-paie/` (voir son
+> `BESOIN.md`). Ce dossier reste comme générateur de cas fictifs et comme
+> référence ; le modèle brut qu'il appelait n'est plus joignable.
+
 Ce fichier complète le `CLAUDE.md` racine, qui s'applique ici en entier
 (horaires du serveur, Git, invariants du socle, charge, diagnostic, lecture
 d'un run). Il ne contient que ce qui est propre à ce skill. Tous les chemins
