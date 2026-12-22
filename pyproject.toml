@@ -22,6 +22,7 @@ members = ["audit/revue-paie"]
 revue-paie = { workspace = true }
 
 [tool.ruff]
+extend-exclude = ["droit-des-affaires", "socle"]
 line-length = 88
 target-version = "py313"
 # Sources de chaque paquet : pour que l'ordre des imports les reconnaisse.
