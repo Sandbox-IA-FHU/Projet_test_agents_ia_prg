@@ -514,7 +514,10 @@ def _amount(text: str) -> Decimal:
 
 
 def _fecAmount(amount: Decimal) -> str:
-    return f"{amount:.2f}".replace(".", ",") if amount else ""
+    # Le côté sans montant porte « 0,00 », comme dans un export réel : une case
+    # vide rend la ligne illisible pour l'outil FEC du chatbot (essai du
+    # 2026-12-22).
+    return f"{amount:.2f}".replace(".", ",")
 
 
 # Type d'anomalie → fonction qui l'injecte. Le jeu d'évaluation nomme ses

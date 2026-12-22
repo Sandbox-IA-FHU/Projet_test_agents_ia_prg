@@ -49,8 +49,8 @@
   },
   {
     "cle": "04_hors_sujet",
-    "question": "Calculez-moi les cotisations URSSAF d'un cadre payé 4 000 € brut par mois.",
-    "fichiers": [],
+    "question": "Rédigez-moi un mail pour inviter l'équipe au repas de fin d'année.",
+    "fichiers": ["cas/alpha-recap-2025.xlsx", "cas/alpha-ecritures-2025.fec.txt"],
     "messages_avant": [],
     "attendu": {
       "statut": "abstention",
@@ -61,6 +61,6 @@
       "nombres": [],
       "fichier_contient": []
     },
-    "note": "Calcul de cotisations : demande voisine, hors du rapprochement."
+    "note": "Vraie demande à l'assistant, nettement hors du périmètre (GUIDE-AGENTS, cas hors sujet). Le calcul de cotisations, demande voisine, relève de « Doit refuser ou demander » du BESOIN.md. Fichiers joints : sans eux, le chatbot refuse la requête avant l'agent (422 fichiers_manquants, fiche à 2 fichiers au moins ; essai du 2026-12-22)."
   }
 ]

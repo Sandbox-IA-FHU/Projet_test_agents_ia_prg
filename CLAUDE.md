@@ -97,7 +97,7 @@ dire et demander. Commiter et pousser ce qui est stable avant de s'arrêter.
 
 | Agent | Où en est-il | À lire |
 |---|---|---|
-| `revue-paie` | Brouillon validé le 2026-12-21 (version `859e1b347e82`). Cadrage du 2026-12-21 (Florian) : agent « Revue paie », domaine `audit` ; lecteur DSN gardé comme outil métier `audit_dsn_lire` (code à déplacer, format `.edi` à faire accepter), 10 fichiers par message, noms du FEC non masqués (cloud privé). Fichiers de `cas/` à générer. | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
+| `revue-paie` | Brouillon validé le 2026-12-22 (version `e17fe7908d72`), fichiers de `cas/` générés, premiers essais faits (`essais/revue-paie/RESULTATS.md`) : le cas d'anomalie (02) bute sur `limite_outils`. Validé d'abord le 2026-12-21 (version `859e1b347e82`). Cadrage du 2026-12-21 (Florian) : agent « Revue paie », domaine `audit` ; lecteur DSN gardé comme outil métier `audit_dsn_lire` (code à déplacer, format `.edi` à faire accepter), 10 fichiers par message, noms du FEC non masqués (cloud privé). | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
 
 ### Fichiers fictifs des cas
 
@@ -109,10 +109,15 @@ Un nom qui ressemble à un vrai client se remplace.
 
 ## Le code hérité
 
-`audit/revue-paie/` vient de l'ancienne méthode. Le moteur d'agent maison
-(`socle/`) et la partie qui appelait le modèle brut (`explication.py`, son
-prompt, `evaluate.py`) ont été retirés le 2026-12-21 : ils restent dans
-l'historique Git. **Tout appel au modèle passe désormais par l'API du
+`audit/revue-paie/` vient de l'ancienne méthode. La partie qui appelait le
+modèle brut (`explication.py`, son prompt, `evaluate.py`) a été retirée le
+2026-12-21 : elle reste dans l'historique Git.
+
+**`socle/` et `droit-des-affaires/relecture-actes/` sont conservés** (remis
+le 2026-12-22, commit `efc69b2`) : preuve du travail de l'ancienne méthode, à
+garder jusque dans `main` (demande de Florian). On n'y touche pas.
+
+**Tout appel au modèle passe désormais par l'API du
 chatbot.** Ce qui reste n'appelle aucun modèle, et sert :
 
 - comme **générateur de dossiers fictifs** (`fictif.py`, `anomalies.py`)
@@ -137,6 +142,16 @@ Les conventions d'écriture Python sont dans
 
 ## Où en est-on
 
+- 2026-12-22 — fichiers fictifs des cas générés
+  (`audit/revue-paie/scripts/generer_cas.py`) ; le générateur écrit
+  désormais `0,00` du côté sans montant d'une ligne de FEC (une case vide
+  rendait la ligne illisible pour l'outil FEC du chatbot). Prompt : un seul
+  `fec_lire` pour les totaux de l'année (`e17fe7908d72`). Cas 04 : vraie
+  demande hors sujet. Trois passages d'essai sur le chatbot 1.10.8 : 03 et
+  04 réussis 3 sur 3, 01 juste sur le fond 2 sur 3, 02 0 sur 3
+  (`limite_outils`). Détail dans `essais/revue-paie/RESULTATS.md`.
+- 2026-12-22 — `socle/` et `droit-des-affaires/relecture-actes/` remis sur
+  la branche (commit `efc69b2`), à garder dans `main`.
 - 2026-12-21 — agent nommé « Revue paie », domaine `audit` seul ; le
   lecteur DSN devient l'outil métier `audit_dsn_lire` de l'agent.
 - 2026-12-21 — décisions de Florian : générateur et cas fictifs gardés
