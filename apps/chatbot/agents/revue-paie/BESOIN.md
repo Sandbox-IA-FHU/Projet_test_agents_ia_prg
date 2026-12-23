@@ -55,20 +55,27 @@ en un seul fichier qui regroupe les mois (à voir avec la décision sur la DSN).
 
 ## Sortie
 
-Un classeur **`xlsx`**, avec quatre onglets :
+Un classeur **`xlsx`**, avec cinq onglets :
 
-1. **Rapprochement** : une ligne par contrôle, avec la valeur du
+1. **Comptes FEC** : chaque sous-compte suivi (641100, 645100, 437200…),
+   avec son contrôle, son débit, son crédit et le montant retenu (crédit, ou
+   débit − crédit). Le débit et le crédit sont recopiés du FEC tels que
+   l'outil les rend, et leurs totaux sont contrôlés par l'outil. Cet onglet
+   vient en premier, car le Rapprochement y renvoie par formule.
+2. **Rapprochement** : une ligne par contrôle, avec la valeur du
    récapitulatif, de la DSN et du FEC, les écarts deux à deux et le statut
    (« OK », « Écart », ou « Incomplet » quand une source prévue est
-   introuvable, jamais « OK » dans ce cas). Les écarts sont des formules
-   Excel ; un montant introuvable laisse sa case vide, jamais un texte.
-2. **Détail mensuel** : par contrôle et par mois, la DSN contre le FEC.
-3. **Points** : un point par écart au-dessus du seuil. Il donne le contrôle,
+   introuvable, jamais « OK » dans ce cas). La valeur FEC est la somme, par
+   formule Excel, des sous-comptes de l'onglet Comptes FEC, jamais un total
+   additionné par le modèle ; les écarts sont des formules Excel ; un montant
+   introuvable laisse sa case vide, jamais un texte.
+3. **Détail mensuel** : par contrôle et par mois, la DSN contre le FEC.
+4. **Points** : un point par écart au-dessus du seuil. Il donne le contrôle,
    la cause (prise dans la liste fermée ci-dessous) ou « à investiguer », le
    mois, les écritures en cause (n° de ligne du FEC) et un commentaire court.
    Sans écart au-dessus du seuil, l'onglet porte la seule ligne « Aucun écart
    au-dessus du seuil ».
-4. **Paramètres** : seuil, journaux d'à-nouveaux, comptes suivis par contrôle,
+5. **Paramètres** : seuil, journaux d'à-nouveaux, comptes suivis par contrôle,
    fichiers lus.
 
 Tous les montants viennent des outils (lecture, sommes, écarts calculés par

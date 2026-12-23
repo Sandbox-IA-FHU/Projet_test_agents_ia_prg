@@ -11,9 +11,9 @@
       "contient": [],
       "ne_contient_pas": [],
       "nombres": [],
-      "fichier_contient": ["Rapprochement", "Points", "Paramètres", "OK", "Aucun écart au-dessus du seuil", 291930, 9444.58, 218260.82, 109473.75]
+      "fichier_contient": ["Rapprochement", "Points", "Paramètres", "OK", "Aucun écart au-dessus du seuil", 291930, 9444.58, 218260.82, 109473.75, 173698.35]
     },
-    "note": "Dossier fictif cohérent au centime, généré par audit/revue-paie/src/revue_paie/fictif.py : aucun écart au-dessus du seuil, onglet Points vide. L'absence de point se vérifie dans le classeur (ligne « Aucun écart au-dessus du seuil »), pas dans la réponse, qui peut citer « à investiguer » pour dire qu'il n'y en a pas. Montants relevés dans les fichiers générés (récapitulatif = FEC hors à-nouveaux) : brut 291 930,00 (641), PAS 9 444,58 (4421), net à payer 218 260,82 (421), charges patronales 109 473,75 (645). À l'essai, vérifier aussi qu'aucune cellule ne vaut #VALUE!."
+    "note": "Dossier fictif cohérent au centime, généré par audit/revue-paie/src/revue_paie/fictif.py : aucun écart au-dessus du seuil, onglet Points vide. L'absence de point se vérifie dans le classeur (ligne « Aucun écart au-dessus du seuil »), pas dans la réponse, qui peut citer « à investiguer » pour dire qu'il n'y en a pas. Montants relevés dans les fichiers générés (récapitulatif = FEC hors à-nouveaux) : brut 291 930,00 (641), PAS 9 444,58 (4421), net à payer 218 260,82 (421), charges patronales 109 473,75 (645), organismes sociaux 173 698,35 (431 et 437 au crédit, côté FEC seul). À l'essai, vérifier aussi qu'aucune cellule ne vaut #VALUE!."
   },
   {
     "cle": "02_mois_non_comptabilise",
@@ -27,9 +27,9 @@
       "contient": [["mars", "2025-03", "03/2025"]],
       "ne_contient_pas": [],
       "nombres": [],
-      "fichier_contient": ["Paie d'un mois non comptabilisée"]
+      "fichier_contient": ["Paie d'un mois non comptabilisée", 225060, 7281.16, 168265.64, 84397.5, 133910.7]
     },
-    "note": "Anomalie mois-non-comptabilise-mars du jeu paie_v1 : les écritures de paie de mars retirées du FEC. Montants à reprendre du fichier généré."
+    "note": "Anomalie mois-non-comptabilise-mars du jeu paie_v1 : les écritures de paie de mars retirées du FEC. Totaux FEC hors à-nouveaux relevés dans le fichier généré (11 mois) : brut 225 060,00 (641), PAS 7 281,16 (4421), net à payer 168 265,64 (421 au crédit), charges patronales 84 397,50 (645), organismes 133 910,70 (431 et 437 au crédit)."
   },
   {
     "cle": "03_seuil_manquant",
