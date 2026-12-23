@@ -97,7 +97,7 @@ dire et demander. Commiter et pousser ce qui est stable avant de s'arrêter.
 
 | Agent | Où en est-il | À lire |
 |---|---|---|
-| `revue-paie` | Brouillon validé le 2026-12-22 (version `e17fe7908d72`), fichiers de `cas/` générés, premiers essais faits (`essais/revue-paie/RESULTATS.md`) : le cas d'anomalie (02) bute sur `limite_outils`. Validé d'abord le 2026-12-21 (version `859e1b347e82`). Cadrage du 2026-12-21 (Florian) : agent « Revue paie », domaine `audit` ; lecteur DSN gardé comme outil métier `audit_dsn_lire` (code à déplacer, format `.edi` à faire accepter), 10 fichiers par message, noms du FEC non masqués (cloud privé). | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
+| `revue-paie` | Brouillon validé le 2026-12-23 (version `abf0a0fed164`, chatbot 1.10.13) : cas 01 et 02 réussis 3 sur 3 chacun (`essais/revue-paie/RESULTATS.md`) ; 03 et 04 réussis sur les versions précédentes. Ouvert : organismes sociaux comparés au récapitulatif par le modèle (« À trancher » dans le `BESOIN.md`), un total faux de 2 € sur un tirage, cas 02 près de `limite_outils`. Cadrage du 2026-12-21 (Florian) : agent « Revue paie », domaine `audit` ; lecteur DSN gardé comme outil métier `audit_dsn_lire` (code à déplacer, format `.edi` à faire accepter), 10 fichiers par message, noms du FEC non masqués (cloud privé). | `apps/chatbot/agents/revue-paie/BESOIN.md`, `audit/revue-paie/CLAUDE.md` (journal de l'ancienne méthode) |
 
 ### Fichiers fictifs des cas
 
@@ -142,6 +142,14 @@ Les conventions d'écriture Python sont dans
 
 ## Où en est-on
 
+- 2026-12-23 — cas 02 : un tirage de diagnostic avec `exposer_reflexion`
+  ne montre rien (réponse en erreur : ni réflexion, ni `controle`). Étape 5
+  allégée d'après le comptage des appels : deux lectures pour tous les
+  points, pas deux par point. Écart en formule `=[Récapitulatif]-[FEC]`,
+  montant introuvable en case vide. Cas 01 vérifié dans le classeur (ligne
+  « Aucun écart au-dessus du seuil » et montants), plus par
+  `ne_contient_pas`. Version `abf0a0fed164` : 01 et 02 réussis 3 sur 3
+  (chatbot 1.10.13).
 - 2026-12-22 — fichiers fictifs des cas générés
   (`audit/revue-paie/scripts/generer_cas.py`) ; le générateur écrit
   désormais `0,00` du côté sans montant d'une ligne de FEC (une case vide

@@ -60,11 +60,14 @@ Un classeur **`xlsx`**, avec quatre onglets :
 1. **Rapprochement** : une ligne par contrôle, avec la valeur du
    récapitulatif, de la DSN et du FEC, les écarts deux à deux et le statut
    (« OK », « Écart », ou « Incomplet » quand une source prévue est
-   introuvable, jamais « OK » dans ce cas).
+   introuvable, jamais « OK » dans ce cas). Les écarts sont des formules
+   Excel ; un montant introuvable laisse sa case vide, jamais un texte.
 2. **Détail mensuel** : par contrôle et par mois, la DSN contre le FEC.
 3. **Points** : un point par écart au-dessus du seuil. Il donne le contrôle,
    la cause (prise dans la liste fermée ci-dessous) ou « à investiguer », le
    mois, les écritures en cause (n° de ligne du FEC) et un commentaire court.
+   Sans écart au-dessus du seuil, l'onglet porte la seule ligne « Aucun écart
+   au-dessus du seuil ».
 4. **Paramètres** : seuil, journaux d'à-nouveaux, comptes suivis par contrôle,
    fichiers lus.
 
@@ -94,6 +97,12 @@ Sans objet (sortie Excel).
 | Charges patronales | Total des retenues / Patronal (à confirmer) | — | 645, débit − crédit |
 | Organismes sociaux | — | versements aux organismes | 431 et 437, crédit |
 
+- **À trancher** (auditeur) : faut-il comparer les organismes sociaux à une
+  valeur du récapitulatif, par exemple « Total des retenues », colonnes
+  `Salarial` + `Patronal` ? Aux essais du 2026-12-23, l'agent l'a fait de
+  lui-même (3 tirages sur 3 du cas 02), sans que ce soit prévu ici. Tant que
+  ce n'est pas tranché, le contrôle n'a pas de valeur de récapitulatif.
+
 - Les journaux d'à-nouveaux sont toujours écartés du FEC : sinon, le solde
   d'ouverture du 421 compterait comme une paie de l'exercice.
 - Un écart au-dessus du seuil reçoit **une seule** cause, prise dans cette
@@ -112,6 +121,8 @@ Sans objet (sortie Excel).
   du mois lues en entier, sans filtre sur les comptes du contrôle. La
   contrepartie (une OD au 648, le 512 d'un à-nouveau) est souvent hors des
   comptes suivis. Sans cette lecture, l'écart reste « à investiguer ».
+- Plusieurs contrôles en écart pour un même mois (paie de mars absente, par
+  exemple) reçoivent la même cause, prouvée par une seule lecture de ce mois.
 - Un contrôle sans écart au-dessus du seuil ne reçoit aucun point.
 - Si l'employeur relève d'une caisse de congés payés, ce sont ses cotisations
   à la caisse qui se contrôlent (à faire confirmer par un auditeur ; étapes

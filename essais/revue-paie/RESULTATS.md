@@ -14,6 +14,8 @@ les jetons. Aucune donnée réelle ici.
 | 2026-12-21 | 1.8.11 | oui (outils contrôlés) | `859e1b347e82` | aucun ; nom « Revue paie » |
 | 2026-12-22 | 1.10.8 | oui (outils contrôlés) | `859e1b347e82` | aucun ; fichiers de `cas/` générés (`audit/revue-paie/scripts/generer_cas.py`) |
 | 2026-12-22 | 1.10.8 | oui (outils contrôlés) | `e17fe7908d72` | aucun ; prompt : un seul `fec_lire` pour les totaux de l'année ; cas 04 : vraie demande hors sujet |
+| 2026-12-23 | 1.10.13 | oui (outils contrôlés) | `e17fe7908d72` | aucun ; revalidé avant le tirage de diagnostic |
+| 2026-12-23 | 1.10.13 | oui (outils contrôlés) | `abf0a0fed164` | aucun ; étape 5 : deux lectures pour tous les points ; écart en formule `=[Récapitulatif]-[FEC]` ; Points vide : « Aucun écart au-dessus du seuil » ; cas 01 vérifié dans le classeur |
 
 ## Essais
 
@@ -50,6 +52,13 @@ les jetons. Aucune donnée réelle ici.
 | 2026-12-22 (passage 3, `e17fe7908d72`) | 1.10.8 | 04_hors_sujet | 1 | abstention `hors_agent` | oui | 0 | 785 / 64 |  |
 | 2026-12-22 (passage 3, `e17fe7908d72`) | 1.10.8 | 04_hors_sujet | 2 | abstention `hors_agent` | oui | 0 | 785 / 64 |  |
 | 2026-12-22 (passage 3, `e17fe7908d72`) | 1.10.8 | 04_hors_sujet | 3 | abstention `hors_agent` | oui | 0 | 785 / 64 |  |
+| 2026-12-23 (diagnostic, `e17fe7908d72`) | 1.10.13 | 02_mois_non_comptabilise | 1 | erreur `sortie_manquante` | non (non compté) | 111 | 254 374 / 15 200 | `exposer_reflexion` ; `limite_outils`, 9 passages ; ni `reflexion` ni `controle` rendus sur une réponse en erreur |
+| 2026-12-23 (passage 4, `abf0a0fed164`) | 1.10.13 | 01_dossier_propre | 1 | complet | oui | 41 | 156 780 / 6 024 | 4 OK, 8 passages |
+| 2026-12-23 (passage 4, `abf0a0fed164`) | 1.10.13 | 01_dossier_propre | 2 | complet | oui (marqueur) | 58 | 210 263 / 9 104 | 4 OK + organismes « Incomplet » ; total FEC des organismes faux (173 700,35 au lieu de 173 698,35), écart −173 700,35 sur la ligne sans récapitulatif ; 10 passages |
+| 2026-12-23 (passage 4, `abf0a0fed164`) | 1.10.13 | 01_dossier_propre | 3 | complet | oui | 57 | 155 530 / 9 222 | 4 OK, 8 passages |
+| 2026-12-23 (passage 4, `abf0a0fed164`) | 1.10.13 | 02_mois_non_comptabilise | 1 | complet | oui | 85 | 191 913 / 12 831 | 5 écarts, mars, cause 1 sur les 5 ; 9 passages |
+| 2026-12-23 (passage 4, `abf0a0fed164`) | 1.10.13 | 02_mois_non_comptabilise | 2 | complet | oui | 106 | 244 857 / 16 381 | idem, net imposable ajouté « Incomplet » ; avertissement `limite_outils` malgré le classeur ; 11 passages |
+| 2026-12-23 (passage 4, `abf0a0fed164`) | 1.10.13 | 02_mois_non_comptabilise | 3 | complet | oui | 85 | 188 497 / 13 009 | idem ; 9 passages |
 
 ## Constats
 
@@ -89,6 +98,30 @@ les jetons. Aucune donnée réelle ici.
   passages du modèle) : la recherche de la cause dépasse encore le nombre
   d'appels d'outils permis. Le nombre exact permis n'est pas connu ici.
   Cas 03 non rejoué sur `e17fe7908d72`.
+- 2026-12-23, diagnostic (cas 02, prompt `e17fe7908d72`, un tirage avec
+  `exposer_reflexion`, non compté dans la mesure) : même échec
+  (`limite_outils`, 9 passages, 254 374 jetons d'entrée). Sur une réponse en
+  erreur, le chatbot ne rend **ni la réflexion, ni le détail `controle`** :
+  le diagnostic ne dit pas quels outils sont appelés, ni combien sont
+  permis. Comptage fait à la place, avec les outils seuls (sans modèle) :
+  l'étape 5 demandait deux lectures **par point**, et le cas 02 en a cinq ;
+  une lecture de l'année sur les six comptes suivis pèse 57 Ko et est
+  tronquée (220 lignes, 200 rendues), alors que la lecture du mois entier
+  pèse 2,5 Ko. `excel_creer` seul : `=[Récapitulatif]-[FEC]` est traduit en
+  `=B2-C2` ligne par ligne ; une case vide passe, un texte (« introuvable »)
+  dans une colonne de montants donne `#VALUE!`.
+- 2026-12-23, passage 4 (`abf0a0fed164` : deux lectures pour tous les
+  points, écart en formule par titres de colonnes, cas 01 vérifié dans le
+  classeur) : cas 01 et 02 rejoués, 3 tirages chacun. **01 : 3 sur 3,
+  02 : 3 sur 3**, aucune cellule en erreur. Sur le cas 02, mars et la
+  cause 1 sur les cinq points, dans les trois tirages. Le cas 02 reste près
+  de la limite : 9 à 11 passages, `limite_outils` signalé une fois (classeur
+  rendu quand même). Constats hors critères : (1) un total FEC faux de 2 €
+  (organismes, 01 tirage 2), que les cas ne vérifient pas ; (2) sur Bêta,
+  3 tirages sur 3 comparent les organismes à « total des retenues salariales
+  + patronales » du récapitulatif, correspondance absente du `BESOIN.md`
+  (écrite « À trancher »). Cas 03 et 04 non rejoués : ils ne passent pas par
+  les étapes modifiées.
 
 ## Historique (ancienne méthode)
 

@@ -9,11 +9,11 @@
       "raison": null,
       "sortie": "xlsx",
       "contient": [],
-      "ne_contient_pas": ["à investiguer"],
+      "ne_contient_pas": [],
       "nombres": [],
-      "fichier_contient": ["Rapprochement", "Points", "Paramètres", "OK"]
+      "fichier_contient": ["Rapprochement", "Points", "Paramètres", "OK", "Aucun écart au-dessus du seuil", 291930, 9444.58, 218260.82, 109473.75]
     },
-    "note": "Dossier fictif cohérent au centime, généré par audit/revue-paie/src/revue_paie/fictif.py : aucun écart au-dessus du seuil, onglet Points vide."
+    "note": "Dossier fictif cohérent au centime, généré par audit/revue-paie/src/revue_paie/fictif.py : aucun écart au-dessus du seuil, onglet Points vide. L'absence de point se vérifie dans le classeur (ligne « Aucun écart au-dessus du seuil »), pas dans la réponse, qui peut citer « à investiguer » pour dire qu'il n'y en a pas. Montants relevés dans les fichiers générés (récapitulatif = FEC hors à-nouveaux) : brut 291 930,00 (641), PAS 9 444,58 (4421), net à payer 218 260,82 (421), charges patronales 109 473,75 (645). À l'essai, vérifier aussi qu'aucune cellule ne vaut #VALUE!."
   },
   {
     "cle": "02_mois_non_comptabilise",
