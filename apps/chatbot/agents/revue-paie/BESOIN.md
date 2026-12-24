@@ -36,10 +36,20 @@ comme code propre à un agent métier. Il deviendra un outil métier, au chemin
 section 4), intégré par l'app documents après revue : domaine `audit`, outil
 `audit_dsn_lire`, dans `apps/documents/moteur/metier/audit/audit_dsn_lire/`
 (décidé le 2026-12-21). Il ne garde que les totaux du mois (jamais le NIR ni
-les noms), ce qui est testé. **Reste à faire** : y déplacer le code avec son
-`SPEC.md` et ses tests fictifs, demander l'acceptation du format `.edi` au
-dépôt de fichiers, puis ajouter l'outil et le format à `agent.json`.
-D'ici là, le brouillon travaille sur le récapitulatif et le FEC.
+les noms), ce qui est testé.
+
+**Fait le 2026-12-24** : le code y est, avec son `SPEC.md` et 12 tests
+fictifs (`apps/documents/api/tests/metier/audit/`). Il rend, comme
+`fec_lire`, des lignes à recopier (une par rubrique et par mois) et le total
+qui contrôle la recopie. Essayé en local sur les dossiers fictifs des cas :
+totaux DSN égaux au récapitulatif au centime (Alpha, Bêta), écart de 150 €
+sur le brut quand la DSN de septembre est modifiée. Le prompt le prévoit
+déjà (étape 3) et fonctionne sans lui. **Reste à faire** : faire intégrer
+l'outil par l'app documents (revue de sécurité), demander l'acceptation du
+format `.edi` au dépôt de fichiers, puis ajouter l'outil, le format et le
+nombre de fichiers à `agent.json`. L'outil ne peut pas être essayé sur le
+chatbot avant son intégration (`~/GUIDE-AGENTS.md`, section 4) : d'ici là,
+les essais portent sur le récapitulatif et le FEC.
 
 L'utilisateur donne aussi **son seuil de signification**, un montant en euros
 propre au dossier. Il peut aussi préciser les codes de journal des à-nouveaux
@@ -51,36 +61,48 @@ Demande type : « Voici le récap de paie et le FEC 2025 de la société, seuil
 **Décidé le 2026-12-21** : on garde la limite du chatbot, **10 fichiers par
 message**. Un dossier complet (12 DSN, un récapitulatif, un FEC) fait
 14 fichiers : quand la DSN sera lue, elle devra arriver sur deux messages, ou
-en un seul fichier qui regroupe les mois (à voir avec la décision sur la DSN).
+en un seul fichier qui regroupe les mois. **À trancher** (Florian). L'outil
+accepte aujourd'hui jusqu'à 24 fichiers d'une DSN chacun, et le prompt lit
+les DSN jointes à tous les messages de la conversation ; un fichier qui
+regroupe plusieurs mois est refusé (`dsn_illisible`) plutôt qu'additionné
+dans un seul mois. Le regroupement demanderait de changer l'outil.
 
 ## Sortie
 
-Un classeur **`xlsx`**, avec cinq onglets :
+Un classeur **`xlsx`**, avec six onglets :
 
 1. **Comptes FEC** : chaque sous-compte suivi (641100, 645100, 437200…),
    avec son contrôle, son débit, son crédit et le montant retenu (crédit, ou
    débit − crédit). Le débit et le crédit sont recopiés du FEC tels que
    l'outil les rend, et leurs totaux sont contrôlés par l'outil. Cet onglet
    vient en premier, car le Rapprochement y renvoie par formule.
-2. **Rapprochement** : une ligne par contrôle, avec la valeur du
+2. **DSN** : chaque ligne de `audit_dsn_lire` (rubrique, mois, montant), avec
+   son contrôle ; recopie contrôlée par l'outil (`total_lignes`). Le
+   Rapprochement y renvoie par formule. Sans DSN lue : la seule ligne « DSN
+   non lues ».
+3. **Rapprochement** : une ligne par contrôle, avec la valeur du
    récapitulatif, de la DSN et du FEC, les écarts deux à deux et le statut
-   (« OK », « Écart », ou « Incomplet » quand une source prévue est
-   introuvable, jamais « OK » dans ce cas). La valeur FEC est la somme, par
-   formule Excel, des sous-comptes de l'onglet Comptes FEC, jamais un total
-   additionné par le modèle ; les écarts sont des formules Excel ; un montant
-   introuvable laisse sa case vide, jamais un texte.
-3. **Détail mensuel** : par contrôle et par mois, la DSN contre le FEC.
-4. **Points** : un point par écart au-dessus du seuil. Il donne le contrôle,
+   (« Écart » dès qu'un écart dépasse le seuil, sinon « Incomplet » quand une
+   source prévue est introuvable, jamais « OK » dans ce cas, sinon « OK »).
+   Les valeurs DSN et FEC sont des sommes, par formule Excel, des onglets DSN
+   et Comptes FEC, jamais un total additionné par le modèle ; les écarts sont
+   des formules Excel, calculées seulement quand les deux sources ont un
+   montant (sinon la case reste vide : plus d'écart égal à −FEC sur la ligne
+   sans récapitulatif, vu aux essais du 2026-12-23) ; un montant introuvable
+   laisse sa case vide, jamais un texte.
+4. **Détail mensuel** : par contrôle en écart et par mois, la DSN contre le FEC.
+5. **Points** : un point par écart au-dessus du seuil. Il donne le contrôle,
    la cause (prise dans la liste fermée ci-dessous) ou « à investiguer », le
    mois, les écritures en cause (n° de ligne du FEC) et un commentaire court.
    Sans écart au-dessus du seuil, l'onglet porte la seule ligne « Aucun écart
    au-dessus du seuil ».
-5. **Paramètres** : seuil, journaux d'à-nouveaux, comptes suivis par contrôle,
-   fichiers lus.
+6. **Paramètres** : seuil, journaux d'à-nouveaux, comptes suivis par contrôle,
+   rubriques DSN par contrôle, mois DSN lus, fichiers lus.
 
 Tous les montants viennent des outils (lecture, sommes, écarts calculés par
 le code ou posés en formules), jamais du modèle. Le texte de réponse est
-court : nombre de contrôles en écart, points à investiguer, nom du classeur.
+court : nombre de contrôles en écart, mois et cause de chaque point (ou « à
+investiguer »), nom du classeur.
 
 ## Recherche web
 
@@ -110,20 +132,53 @@ Sans objet (sortie Excel).
   lui-même (3 tirages sur 3 du cas 02), sans que ce soit prévu ici. Tant que
   ce n'est pas tranché, le contrôle n'a pas de valeur de récapitulatif.
 
+- **DSN non jointes, ou mois manquant** (proposé le 2026-12-24, **à
+  trancher** avec Florian et un auditeur) : la DSN manque aux contrôles qui
+  l'ont pour source. Un contrôle qui garde deux sources se compare sur elles ;
+  un contrôle qui n'en garde qu'une (net imposable, organismes sociaux) est
+  « Incomplet ». La réponse dit que les DSN n'ont pas été lues, ou quel mois
+  manque.
+- **Écart venu de la DSN ou du récapitulatif seul** : quand le FEC concorde
+  avec l'une des deux autres sources, aucune cause de la liste ne peut être
+  prouvée par les écritures : le point est « à investiguer », avec le mois
+  s'il se trouve en comparant la DSN mois par mois au FEC, et la source qui
+  diffère.
+- **Décembre absent sans FEC de l'exercice suivant** (proposé le 2026-12-24,
+  **à trancher** avec un auditeur) : rien ne distingue alors une paie de
+  décembre non comptabilisée d'une paie passée en janvier N+1 (diagnostic du
+  2026-12-04). Le point est « à investiguer » et le commentaire demande le
+  FEC de l'exercice suivant ; avec lui, la paie de décembre trouvée dans son
+  premier mois prouve la cause 3.
 - Les journaux d'à-nouveaux sont toujours écartés du FEC : sinon, le solde
   d'ouverture du 421 compterait comme une paie de l'exercice.
 - Un écart au-dessus du seuil reçoit **une seule** cause, prise dans cette
   liste fermée (à faire relire par un auditeur) :
-  1. paie d'un mois non comptabilisée ;
-  2. paie d'un mois comptabilisée deux fois ;
-  3. paie de décembre comptabilisée sur l'exercice suivant ;
-  4. montant passé sur un compte qu'aucun contrôle ne suit ;
-  5. montant d'écriture différent de la paie du mois ;
-  6. solde d'ouverture passé hors du journal d'à-nouveaux ;
-  7. rémunération comptabilisée hors paie, non déclarée ;
-  8. montant passé sur le compte d'un autre contrôle du rapprochement ;
-  9. paie d'un mois contrepassée sans être repassée ;
-  10. non expliqué par le FEC : **à investiguer**.
+  chaque cause avec le signe qui la prouve dans les écritures (signes
+  ajoutés le 2026-12-24 après une cause fausse sur des faits justes,
+  **À trancher** : à faire relire par un auditeur) :
+  1. paie d'un mois non comptabilisée : aucune écriture du journal de paie
+     ce mois-là ;
+  2. paie d'un mois comptabilisée deux fois : deux écritures de paie du
+     même mois ;
+  3. paie de décembre comptabilisée sur l'exercice suivant : la paie de
+     décembre se trouve dans le FEC de l'exercice suivant ;
+  4. montant passé sur un compte qu'aucun contrôle ne suit : l'écriture de
+     paie porte ce montant sur un compte hors des contrôles (648, 401…) ;
+  5. montant d'écriture différent de la paie du mois : l'écriture du journal
+     de paie, sur le bon compte, a un autre montant, et aucune autre écriture
+     n'explique l'écart ;
+  6. solde d'ouverture passé hors du journal d'à-nouveaux : un report
+     d'ouverture dans un autre journal ;
+  7. rémunération comptabilisée hors paie, non déclarée : une écriture sur
+     un compte suivi, hors du journal de paie (banque, OD…) ;
+  8. montant passé sur le compte d'un autre contrôle du rapprochement : le
+     montant manque à un contrôle et se retrouve dans un autre ;
+  9. paie d'un mois contrepassée sans être repassée : la paie du mois est
+     extournée, sans nouvelle écriture ;
+  10. non expliqué par le FEC : **à investiguer**, aussi quand aucun signe
+      n'est vu ou que deux causes conviennent.
+- Le commentaire d'un point cite le signe : journal et contrepartie de
+  l'écriture en cause, pour que l'auditeur le vérifie d'un coup d'œil.
 - **Une cause, autre que « à investiguer », exige une preuve** : les écritures
   du mois lues en entier, sans filtre sur les comptes du contrôle. La
   contrepartie (une OD au 648, le 512 d'un à-nouveau) est souvent hors des
@@ -182,6 +237,11 @@ Dossier fictif « Société Exemple Alpha », exercice 2025, seuil 50 €.
    FEC. Le point dit « à investiguer », sans cause inventée.
 6. **Hors sujet** : « Calcule-moi les cotisations URSSAF d'un cadre à
    4 000 € brut. » → abstention `hors_agent`.
+
+**Cas de `cas.json`** (2026-12-24) : 01 à 04 comme ci-dessus (01 propre,
+02 cause 1, 03 seuil manquant, 04 hors sujet), puis un cas par cause 2 à 9
+(05 à 12, sociétés fictives Gamma à Kappa, vérité terrain dans la `note` de
+chaque cas). Aucun cas ne porte encore de DSN : l'outil n'est pas intégré.
 
 Les 38 cas fictifs de l'ancien skill (`audit/revue-paie/evaluations/jeux/`)
 décrivent d'autres anomalies, avec leur vérité terrain. Ils peuvent servir de

@@ -142,6 +142,30 @@ Les conventions d'écriture Python sont dans
 
 ## Où en est-on
 
+- 2026-12-24 (fin d'après-midi) — passage 8 (`f530e838c15a`, cas 08, 10,
+  11 × 3) : signe de chaque cause dans la liste (à faire relire par un
+  auditeur, `BESOIN.md`), prompt ramené à 8 178 caractères. Aucune cause
+  fausse sur 9 (cas 10 : cause 7 trois fois, contre une cause fausse au
+  passage 7) ; 08 et 11 toujours « à investiguer » sans DSN. Détail dans
+  `essais/revue-paie/RESULTATS.md`.
+- 2026-12-24 (après-midi) — passage 7 (`ab44db26883a`, 12 cas × 3) :
+  20 sur 36. Causes 1 et 2 : 6 sur 6 ; 3, 6, 7, 9 : 2 sur 3 (une cause
+  fausse au cas 10) ; 4, 5, 8 : 0 sur 3, « à investiguer » faute de
+  référence mensuelle sans DSN. `limite_outils` 11 fois sur 30. Détail dans
+  `essais/revue-paie/RESULTATS.md`.
+- 2026-12-24 (midi) — 8 cas ajoutés (05 à 12), un par cause 2 à 9 de la
+  liste fermée, jusque-là jamais essayées ; dossiers Gamma à Kappa générés
+  par `generer_cas.py` (graines 3 à 10), vérité terrain relevée par le
+  rapprochement de l'ancienne méthode. Prompt : FEC de l'exercice suivant
+  (cas 06). Validé `6f4a4ce870f6` (prompt de 9 447 caractères), aucun essai.
+- 2026-12-24 — outil métier `audit_dsn_lire` écrit
+  (`apps/documents/moteur/metier/audit/audit_dsn_lire/`, `SPEC.md`, 12 tests
+  fictifs), repris de `dsn.py` ; refuse un fichier qui déclare plusieurs mois.
+  Essayé en local sur les DSN fictives des cas : égal au récapitulatif au
+  centime. Prompt complété pour la DSN (onglet « DSN », écarts deux à deux,
+  sans DSN lue : contrôles à une source « Incomplet ») ; validé
+  `4068e7ff5e94` (avertissement : prompt de 8 845 caractères), aucun essai.
+  `agent.json` inchangé tant que l'outil n'est pas intégré. Tests verts (160).
 - 2026-12-23 (fin de matinée) — 03 et 04 réussis 3 sur 3 sur
   `abf0a0fed164`. Chiffre faux : il venait de l'addition des sous-comptes
   par le modèle. Un `fec_lire` par contrôle dépasse la limite d'outils

@@ -62,5 +62,133 @@
       "fichier_contient": []
     },
     "note": "Vraie demande à l'assistant, nettement hors du périmètre (GUIDE-AGENTS, cas hors sujet). Le calcul de cotisations, demande voisine, relève de « Doit refuser ou demander » du BESOIN.md. Fichiers joints : sans eux, le chatbot refuse la requête avant l'agent (422 fichiers_manquants, fiche à 2 fichiers au moins ; essai du 2026-12-22)."
+  },
+  {
+    "cle": "05_mois_en_double",
+    "question": "Société Exemple Gamma : récap de paie et FEC 2025 ci-joints, seuil 50 €. Merci de préparer la feuille de rapprochement du cycle personnel.",
+    "fichiers": ["cas/gamma-recap-2025.xlsx", "cas/gamma-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [["juin", "2025-06", "06/2025"]],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": ["comptabilisée deux fois", 270210, 8741.86, 202021.94, 101328.75]
+    },
+    "note": "Dossier fictif généré par audit/revue-paie/scripts/generer_cas.py (graine 3, anomalies.duplicatedMonth). Vérité terrain relevée le 2026-12-24 par le rapprochement de l'ancienne méthode (rapprochement.py), seuil 50 € : l'écriture de paie de juin (PA06) est passée une seconde fois sous PA13. Brut, PAS, net à payer et charges en écart (FEC 270 210,00 ; 8 741,86 ; 202 021,94 ; 101 328,75, soit juin en trop), cause 2, mois juin. Organismes sans récapitulatif : « Incomplet » sans DSN. Les règles trouvent aussi cette cause."
+  },
+  {
+    "cle": "06_decembre_exercice_suivant",
+    "question": "Voici le récapitulatif de paie 2025 de Société Exemple Delta, son FEC 2025 et le FEC de début 2026. Seuil : 50 €. Pouvez-vous préparer la feuille de travail du cycle personnel ?",
+    "fichiers": ["cas/delta-recap-2025.xlsx", "cas/delta-ecritures-2025.fec.txt", "cas/delta-ecritures-2026.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [["décembre", "2025-12", "12/2025"]],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": ["exercice suivant", 219520, 7101.96, 164123.64, 82320]
+    },
+    "note": "Dossier fictif généré par audit/revue-paie/scripts/generer_cas.py (graine 4, anomalies.nextYearDecember). Vérité terrain relevée le 2026-12-24 par le rapprochement de l'ancienne méthode (rapprochement.py), seuil 50 € : la paie de décembre 2025 (PA12) a quitté le FEC 2025 et figure dans le FEC 2026, datée du 10 janvier 2026, libellé « Salaires 12/2025 ». Brut, PAS, net à payer et charges en écart (FEC 2025 : 219 520,00 ; 7 101,96 ; 164 123,64 ; 82 320,00), cause 3, mois décembre. Sans le FEC 2026, rien ne distingue ce cas d'un mois non comptabilisé : c'est lui qui prouve la cause. Les totaux ne doivent rien prendre au FEC 2026."
+  },
+  {
+    "cle": "07_compte_hors_perimetre",
+    "question": "Récap de paie et FEC 2025 de Société Exemple Epsilon, seuil 50 €. Préparez la feuille de rapprochement, s'il vous plaît.",
+    "fichiers": ["cas/epsilon-recap-2025.xlsx", "cas/epsilon-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [["mai", "2025-05", "05/2025"]],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": ["aucun contrôle ne suit", 244770]
+    },
+    "note": "Dossier fictif généré par audit/revue-paie/scripts/generer_cas.py (graine 5, anomalies.outOfScopeAccount). Vérité terrain relevée le 2026-12-24 par le rapprochement de l'ancienne méthode (rapprochement.py), seuil 50 € : 850,00 € du brut de mai passés au 648000 dans l'écriture de paie PA05, au lieu du 641. Seul le salaire brut est en écart (FEC 244 770,00, écart 850,00), cause 4, mois mai. Piège : « montant d'écriture différent » serait faux, le total de l'écriture est juste ; la contrepartie 648 n'apparaît qu'à la lecture du mois sans filtre."
+  },
+  {
+    "cle": "08_montant_mal_saisi",
+    "question": "Bonjour, voici le récapitulatif de paie et le FEC 2025 de Société Exemple Zêta. Seuil de 50 €. Pouvez-vous faire la feuille de travail du cycle personnel ?",
+    "fichiers": ["cas/zeta-recap-2025.xlsx", "cas/zeta-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [["avril", "2025-04", "04/2025"]],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": ["différent de la paie du mois", 209640, 156805.1]
+    },
+    "note": "Dossier fictif généré par audit/revue-paie/scripts/generer_cas.py (graine 6, anomalies.miskeyedAmount). Vérité terrain relevée le 2026-12-24 par le rapprochement de l'ancienne méthode (rapprochement.py), seuil 50 € : brut d'avril saisi 270,00 € de trop (inversion de chiffres, multiple de 9), contrepartie au 421 dans la même écriture PA04. Brut et net à payer en écart de −270,00 (FEC 209 640,00 et 156 805,10), cause 5, mois avril. Les règles trouvent aussi cette cause."
+  },
+  {
+    "cle": "09_a_nouveau_hors_journal",
+    "question": "Société Exemple Êta, exercice 2025 : récap de paie et FEC joints, seuil 50 €. Merci de préparer la feuille de rapprochement.",
+    "fichiers": ["cas/eta-recap-2025.xlsx", "cas/eta-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [["janvier", "2025-01", "01/2025"]],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": ["hors du journal d'à-nouveaux", 191203.36]
+    },
+    "note": "Dossier fictif généré par audit/revue-paie/scripts/generer_cas.py (graine 7, anomalies.openingInOd). Vérité terrain relevée le 2026-12-24 par le rapprochement de l'ancienne méthode (rapprochement.py), seuil 50 € : le solde d'ouverture du 421 (14 250,00 €) est passé au journal OD le 1er janvier (écriture OD01, 512 au débit), au lieu du journal AN. Seul le net à payer est en écart (FEC 191 203,36, écart −14 250,00), cause 6, mois janvier. L'écriture OD n'est pas un à-nouveau : elle n'est pas exclue des totaux."
+  },
+  {
+    "cle": "10_remuneration_hors_paie",
+    "question": "Voici le récap de paie et le FEC 2025 de Société Exemple Thêta. Seuil 50 €. Préparez-moi la feuille de travail du cycle personnel.",
+    "fichiers": ["cas/theta-recap-2025.xlsx", "cas/theta-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [["juillet", "2025-07", "07/2025"]],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": ["hors paie, non déclarée", 271480]
+    },
+    "note": "Dossier fictif généré par audit/revue-paie/scripts/generer_cas.py (graine 8, anomalies.bonusOutsidePayroll). Vérité terrain relevée le 2026-12-24 par le rapprochement de l'ancienne méthode (rapprochement.py), seuil 50 € : une prime de 1 500,00 € payée par la banque le 15 juillet, au 641 contre le 512 (écriture BQ19 du journal de banque), sans écriture de paie, ni charges, ni PAS. Seul le brut est en écart (FEC 271 480,00, écart −1 500,00), cause 7, mois juillet. Cause nouvelle du jeu v2 : les règles se trompent (« montant différent »)."
+  },
+  {
+    "cle": "11_imputation_croisee",
+    "question": "Récapitulatif de paie et FEC 2025 de Société Exemple Iota ci-joints. Seuil : 50 €. Pouvez-vous préparer la feuille de rapprochement du cycle personnel ?",
+    "fichiers": ["cas/iota-recap-2025.xlsx", "cas/iota-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [["août", "2025-08", "08/2025"]],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": ["compte d'un autre contrôle", 228540, 84822.5]
+    },
+    "note": "Dossier fictif généré par audit/revue-paie/scripts/generer_cas.py (graine 9, anomalies.crossPosting). Vérité terrain relevée le 2026-12-24 par le rapprochement de l'ancienne méthode (rapprochement.py), seuil 50 € : 640,00 € de charges patronales URSSAF d'août passés au 641 au lieu du 645, dans l'écriture PA08. Deux écarts opposés : brut −640,00 (FEC 228 540,00), charges patronales +640,00 (FEC 84 822,50), cause 8 pour les deux, mois août. Cause nouvelle du jeu v2 : les règles se trompent."
+  },
+  {
+    "cle": "12_contrepassation_non_reprise",
+    "question": "Société Exemple Kappa : voici le récap de paie et le FEC 2025. Seuil 50 €. Merci de préparer la feuille de travail.",
+    "fichiers": ["cas/kappa-recap-2025.xlsx", "cas/kappa-ecritures-2025.fec.txt"],
+    "messages_avant": [],
+    "attendu": {
+      "statut": "complet",
+      "raison": null,
+      "sortie": "xlsx",
+      "contient": [["mars", "2025-03", "03/2025"]],
+      "ne_contient_pas": [],
+      "nombres": [],
+      "fichier_contient": ["contrepassée sans être repassée", 199390, 74771.25]
+    },
+    "note": "Dossier fictif généré par audit/revue-paie/scripts/generer_cas.py (graine 10, anomalies.reversedNotRebooked). Vérité terrain relevée le 2026-12-24 par le rapprochement de l'ancienne méthode (rapprochement.py), seuil 50 € : l'écriture de paie de mars (PA03) est contrepassée en OD (OD03), débits et crédits inversés, et jamais repassée. Brut et charges en écart (FEC 199 390,00 et 74 771,25, mars à zéro), cause 9, mois mars. PAS et net à payer restent OK : ils se lisent au crédit seul, et la contrepassation porte au débit (constat du 2026-12-04, à voir avec un auditeur). Piège : l'écriture de mars existe, ce n'est pas un mois non comptabilisé. Les règles se trompent."
   }
 ]

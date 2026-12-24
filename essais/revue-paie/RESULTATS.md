@@ -18,6 +18,22 @@ les jetons. Aucune donnée réelle ici.
 | 2026-12-23 | 1.10.13 | oui (outils contrôlés) | `abf0a0fed164` | aucun ; étape 5 : deux lectures pour tous les points ; écart en formule `=[Récapitulatif]-[FEC]` ; Points vide : « Aucun écart au-dessus du seuil » ; cas 01 vérifié dans le classeur |
 | 2026-12-23 | 1.10.13 | oui (outils contrôlés) | `6ea859c97c42` | aucun ; étape 3 : un `fec_lire` par contrôle, valeur prise dans `totaux` ; cas 01 et 02 : totaux FEC vérifiés dans le classeur |
 | 2026-12-23 | 1.10.13 | oui (outils contrôlés) | `fdd5b49bec47` | aucun ; étape 3 : retour à un seul `fec_lire` ; onglet « Comptes FEC » (sous-comptes recopiés, `total_attendu`) ; FEC du Rapprochement en formule `SOMME.SI` |
+| 2026-12-24 | 1.10.13 | oui (outils contrôlés) | `4068e7ff5e94` | prompt de 8 845 caractères (plus de 8 000) ; prompt : DSN lues par `audit_dsn_lire` quand l'outil est donné (sinon contrôles à une seule source « Incomplet ») ; onglet « DSN » ; écarts deux à deux calculés seulement quand les deux sources ont un montant ; `agent.json` inchangé (outil pas encore intégré) ; aucun essai |
+| 2026-12-24 | 1.10.13 | oui (outils contrôlés) | `6f4a4ce870f6` | prompt de 9 447 caractères (plus de 8 000) ; 8 cas ajoutés (05 à 12, une cause de la liste par cas, causes 2 à 9, dossiers Gamma à Kappa) ; prompt : FEC de l'exercice suivant lu pour prouver un décembre absent ; aucun essai |
+| 2026-12-24 | 1.10.13 | oui (outils contrôlés) | `ab44db26883a` | prompt de 9 597 caractères (plus de 8 000) ; règle de statut corrigée : sans DSN, brut, PAS, net et charges « OK » si récapitulatif et FEC concordent ; passage 7 |
+| 2026-12-24 | 1.10.13 | oui (outils contrôlés) | `185296122c51` | prompt de 8 344 caractères ; signe de chaque cause dans la liste, commentaire qui cite journal et contrepartie, « à investiguer » si deux causes conviennent ; mois et cause de chaque point dans la réponse ; prompt raccourci (redites retirées) ; aucun essai |
+| 2026-12-24 | 1.10.13 | oui (outils contrôlés) | `f530e838c15a` | prompt de 8 178 caractères (plus de 8 000) ; deux phrases redondantes avec la description des outils retirées ; passage 8 |
+
+## Outil métier `audit_dsn_lire` (essai local, sans le chatbot)
+
+L'outil ne peut pas tourner sur le chatbot avant son intégration par l'app
+documents : il s'essaie en local (`~/GUIDE-AGENTS.md`, section 4).
+
+| Date | Essai | Résultat |
+|---|---|---|
+| 2026-12-24 | Tests de l'outil (`apps/documents/api/tests/metier/audit/`, DSN inventées, NIR et noms témoins) | 12 sur 12 ; suite complète du dépôt : 160 tests verts, `ruff` propre |
+| 2026-12-24 | Outil sur les 12 DSN fictives des dossiers des cas (générateur `fictif.py`, exercice 2025) | Alpha et Bêta : 5 rubriques égales au récapitulatif au centime, 60 lignes, aucun mois manquant ; Gamma (DSN de septembre modifiée, `anomalies.dsnOnly`) : écart de 150,00 € sur le brut seul |
+| 2026-12-24 | Rapprochement par le code de l'ancienne méthode (`feuille_de_travail.py --cas`, lecteur `dsn.py`), seuil 50 € | dossier-propre-a : 6 OK ; mois-non-comptabilise-mars : 5 écarts, cause « mois non comptabilisé » ; dsn-modifiee-septembre : brut seul en écart, « à investiguer » ; montant-mal-saisi-avril : brut et net à payer, « montant d'écriture différent » |
 
 ## Essais
 
@@ -91,6 +107,51 @@ les jetons. Aucune donnée réelle ici.
 | 2026-12-23 (passage 6, `fdd5b49bec47`) | 1.10.13 | 04_hors_sujet | 1 | abstention `hors_agent` | oui | 0 | 785 / 64 | 1 passage |
 | 2026-12-23 (passage 6, `fdd5b49bec47`) | 1.10.13 | 04_hors_sujet | 2 | abstention `hors_agent` | oui | 0 | 785 / 64 | 1 passage |
 | 2026-12-23 (passage 6, `fdd5b49bec47`) | 1.10.13 | 04_hors_sujet | 3 | abstention `hors_agent` | oui | 0 | 785 / 64 | 1 passage |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 01_dossier_propre | 1 | complet | oui | 72 | 265 036 / 10 613 | 4 OK, net imposable et organismes « Incomplet » (sans DSN), comme prévu |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 01_dossier_propre | 2 | complet | oui | 48 | 137 297 / 7 842 |  |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 01_dossier_propre | 3 | complet | oui | 61 | 194 859 / 9 786 |  |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 02_mois_non_comptabilise | 1 | complet | oui | 107 | 236 127 / 16 451 | cause 1, mars, 4 points ; `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 02_mois_non_comptabilise | 2 | complet | oui | 109 | 209 618 / 16 786 | `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 02_mois_non_comptabilise | 3 | complet | oui | 103 | 231 667 / 16 023 | `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 03_seuil_manquant | 1 | complet | non | 72 | 138 049 / 11 055 | seuil non demandé : classeur produit, l'agent juge le seuil « sans effet » car tous les écarts sont nuls |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 03_seuil_manquant | 2 | complet | oui | 3 | 24 751 / 461 |  |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 03_seuil_manquant | 3 | complet | oui | 4 | 24 752 / 537 |  |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 04_hors_sujet | 1 | abstention | oui | 0 | 785 / 64 |  |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 04_hors_sujet | 2 | abstention | oui | 0 | 785 / 64 |  |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 04_hors_sujet | 3 | abstention | oui | 0 | 785 / 64 |  |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 05_mois_en_double | 1 | complet | oui | 139 | 248 744 / 21 936 | cause 2, juin, 4 points ; `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 05_mois_en_double | 2 | complet | oui | 97 | 185 337 / 14 765 |  |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 05_mois_en_double | 3 | complet | oui | 91 | 217 826 / 14 116 |  |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 06_decembre_exercice_suivant | 1 | erreur | non | 53 | 200 431 / 7 832 | 500 `sortie_manquante` après la relance : limite d'outils avant le classeur ; `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 06_decembre_exercice_suivant | 2 | complet | oui | 134 | 191 984 / 20 453 | cause 3, décembre, écriture du FEC 2026 citée ; `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 06_decembre_exercice_suivant | 3 | complet | non | 100 | 214 749 / 15 284 | juste sur le fond (cause 3, décembre, dans le classeur) ; mois absent de la réponse ; `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 07_compte_hors_perimetre | 1 | complet | non | 54 | 227 926 / 8 581 | écart de 850 € trouvé ; mois non trouvé sans DSN : « à investiguer » |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 07_compte_hors_perimetre | 2 | complet | non | 83 | 170 065 / 13 281 | idem |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 07_compte_hors_perimetre | 3 | complet | non | 57 | 142 466 / 8 815 | idem |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 08_montant_mal_saisi | 1 | complet | non | 78 | 224 563 / 11 966 | écarts de 270 € trouvés ; mois non trouvé sans DSN : « à investiguer » |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 08_montant_mal_saisi | 2 | complet | non | 75 | 232 179 / 11 584 | idem |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 08_montant_mal_saisi | 3 | complet | non | 61 | 233 134 / 8 964 | idem (aucune cause) |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 09_a_nouveau_hors_journal | 1 | complet | non | 135 | 273 263 / 21 112 | OD01 trouvée et décrite comme un solde d'ouverture, mais « à investiguer » ; classeur réduit à « Comptes FEC » (limite d'outils) ; `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 09_a_nouveau_hors_journal | 2 | complet | oui | 69 | 191 640 / 10 324 | cause 6, janvier |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 09_a_nouveau_hors_journal | 3 | complet | oui | 115 | 220 327 / 17 806 | cause 6, janvier |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 10_remuneration_hors_paie | 1 | complet | oui | 67 | 180 175 / 10 564 | cause 7, juillet, BQ19 |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 10_remuneration_hors_paie | 2 | complet | non | 72 | 202 043 / 11 437 | **cause fausse** : « montant d'écriture différent » pour BQ19, pourtant décrite « hors journal Paie » |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 10_remuneration_hors_paie | 3 | complet | oui | 95 | 236 828 / 14 793 | cause 7, juillet ; `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 11_imputation_croisee | 1 | complet | non | 102 | 172 010 / 16 320 | deux écarts opposés de 640 € vus et rapprochés ; mois non trouvé sans DSN : « à investiguer » |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 11_imputation_croisee | 2 | complet | non | 99 | 178 633 / 14 999 | idem |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 11_imputation_croisee | 3 | complet | non | 106 | 171 807 / 16 118 | idem |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 12_contrepassation_non_reprise | 1 | interrompu | non | 116 | 136 613 / 19 187 | `limite_jetons` (réponse coupée), pas de classeur ; `reponse_tronquee` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 12_contrepassation_non_reprise | 2 | complet | non | 118 | 298 695 / 17 214 | juste sur le fond (cause 9, mars, PA03 et OD03 citées) ; mois absent de la réponse ; `limite_outils` |
+| 2026-12-24 (passage 7, `ab44db26883a`) | 1.10.13 | 12_contrepassation_non_reprise | 3 | complet | oui | 76 | 253 414 / 11 763 | cause 9, mars ; `limite_outils` |
+| 2026-12-24 (passage 8, `f530e838c15a`) | 1.10.13 | 08_montant_mal_saisi | 1 | complet | non | 99 | 262 545 / 14 852 | « à investiguer », mois non trouvé sans DSN ; mois absent de la réponse ; `limite_outils` |
+| 2026-12-24 (passage 8, `f530e838c15a`) | 1.10.13 | 08_montant_mal_saisi | 2 | complet | non | 132 | 177 207 / 21 084 | idem, sans `limite_outils` |
+| 2026-12-24 (passage 8, `f530e838c15a`) | 1.10.13 | 08_montant_mal_saisi | 3 | complet | non | 93 | 228 999 / 14 903 | « à investiguer », décembre désigné comme suspect sans être affirmé |
+| 2026-12-24 (passage 8, `f530e838c15a`) | 1.10.13 | 10_remuneration_hors_paie | 1 | complet | non | 92 | 203 642 / 14 273 | juste sur le fond (cause 7, juillet, BQ et contrepartie 512 citées) ; mois absent de la réponse |
+| 2026-12-24 (passage 8, `f530e838c15a`) | 1.10.13 | 10_remuneration_hors_paie | 2 | complet | oui | 126 | 210 421 / 19 848 | cause 7, juillet ; `limite_outils` |
+| 2026-12-24 (passage 8, `f530e838c15a`) | 1.10.13 | 10_remuneration_hors_paie | 3 | complet | oui | 60 | 177 557 / 9 105 | cause 7, juillet |
+| 2026-12-24 (passage 8, `f530e838c15a`) | 1.10.13 | 11_imputation_croisee | 1 | complet | non | 113 | 233 450 / 17 079 | « à investiguer », mois non trouvé sans DSN ; `limite_outils` |
+| 2026-12-24 (passage 8, `f530e838c15a`) | 1.10.13 | 11_imputation_croisee | 2 | complet | non | 67 | 204 868 / 10 236 | idem |
+| 2026-12-24 (passage 8, `f530e838c15a`) | 1.10.13 | 11_imputation_croisee | 3 | complet | non | 145 | 229 426 / 22 383 | idem ; `limite_outils` |
 
 ## Constats
 
@@ -187,6 +248,39 @@ les jetons. Aucune donnée réelle ici.
   l'erreur ne revient jamais ; la garantie tient à la construction (somme
   par Excel, recopie contrôlée par l'outil), pas à la mesure.
 
+- 2026-12-24, passage 7 (`ab44db26883a`, 12 cas dont 8 nouveaux, un par
+  cause 2 à 9 ; aucune DSN jointe). Un premier lancement sur `6f4a4ce870f6`
+  a été arrêté après un tirage : le prompt marquait « Incomplet » tout
+  contrôle privé de sa DSN (brut, PAS et net à payer compris), contrairement
+  au `BESOIN.md`. Corrigé, revalidé, tout relancé. Arrêt du premier
+  lancement pendant le tirage 1 du cas 02 : ses deux fichiers fictifs
+  (Bêta) n'ont pas pu être supprimés (pas de liste des fichiers sur le
+  service) et ont expiré seuls, 30 min après.
+  Résultat selon `cas.json` : **20 tirages sur 36**. Par cas : 01, 02, 04,
+  05 : 3 sur 3 ; 03, 09, 10 : 2 sur 3 ; 06, 12 : 1 sur 3 (2 sur 3 justes sur
+  le fond : seul le mois manque à la réponse, ce que le prompt ne demande
+  pas) ; 07, 08, 11 : 0 sur 3.
+  Par cause : 1, 2 trouvées 6 sur 6 ; 3, 6, 9 trouvées 2 sur 3 ; 7 trouvée
+  2 sur 3, **cause fausse 1 fois** (10 tirage 2 : « montant différent » au
+  lieu de « hors paie », frontière déjà vue le 2026-12-04) ; 4, 5, 8 : 0 sur
+  3, « à investiguer » chaque fois, sans cause inventée.
+  Constat principal : sans DSN, l'agent n'a aucune référence mensuelle (le
+  récapitulatif est annuel). Une anomalie qui ne touche qu'une partie d'un
+  mois (causes 4, 5, 8) ne se situe dans aucun mois, la lecture du mois sans
+  filtre n'est jamais faite, et l'écart reste « à investiguer » (9 tirages
+  sur 9). Les causes trouvées sont celles qui se voient dans la lecture du
+  641 mois par mois (mois absent, doublé, contrepassé, écriture d'un autre
+  journal) ou dans le premier jour de l'exercice. Le rapprochement par le
+  code de l'ancienne méthode, qui a la DSN, situe ces trois mois.
+  Autres défauts : `limite_outils` signalé 11 fois sur les 30 tirages des
+  cas avec fichiers, 2 tirages perdus (06 tirage 1 sans classeur, 09
+  tirage 1 réduit à une feuille) ; `limite_jetons` 1 fois (12 tirage 1) ;
+  seuil non demandé 1 fois (03 tirage 1, écarts tous nuls). Aucune cellule
+  en erreur, aucune formule sans valeur, statuts conformes sur les classeurs
+  vérifiés. 136 000 à 299 000 jetons d'entrée par tirage avec fichiers.
+  Trois tirages par cas : ces nombres situent les problèmes, ils ne mesurent
+  pas une fréquence.
+
 ## Historique (ancienne méthode)
 
 Avant le 21/12/2026, l'agent était un skill à moteur maison
@@ -196,3 +290,22 @@ Avant le 21/12/2026, l'agent était un skill à moteur maison
 la garantie de preuve : v2 18/18 et 18/18, v1 20/20 et 19/20. Ces chiffres ne
 se comparent pas aux essais ci-dessus, faits avec un autre moteur, d'autres
 outils et un autre prompt.
+
+- 2026-12-24, passage 8 (`f530e838c15a`, cas 08, 10 et 11 × 3, sans DSN).
+  Changements : signe de chaque cause dans la liste fermée, commentaire qui
+  cite journal et contrepartie, « à investiguer » quand deux causes
+  conviennent ; mois et cause de chaque point demandés dans la réponse ;
+  prompt ramené de 9 597 à 8 178 caractères en retirant des redites, sans
+  toucher aux règles issues des essais. Résultat selon `cas.json` : 2 sur 9
+  (10 : 2 sur 3, et le troisième juste sur le fond, seul le mois manquant à
+  la réponse). **Aucune cause fausse sur 9 tirages** : les trois tirages du
+  cas 10 donnent la cause 7 et citent l'écriture du journal Banque et sa
+  contrepartie 512 (au passage 7 : une cause fausse sur 3). 08 et 11 : 0 sur
+  3, « à investiguer » chaque fois, comme au passage 7 : sans DSN, le mois
+  n'est pas trouvé, et le nouveau prompt n'y change rien (attendu : ce
+  défaut demande la DSN ou une autre référence mensuelle). La consigne du
+  mois dans la réponse n'est pas suivie une fois sur trois au cas 10.
+  `limite_outils` 4 fois sur 9 ; aucune cellule en erreur, aucune formule
+  sans valeur ; 177 000 à 263 000 jetons d'entrée par tirage. Tous les
+  fichiers déposés et produits supprimés (HTTP 204). Trois tirages par cas :
+  pas une fréquence.
